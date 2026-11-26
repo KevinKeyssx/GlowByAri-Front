@@ -4,7 +4,7 @@
 	import { countActiveFilters } from '$lib/utils/filters';
 
 	interface Props {
-		filters : CatalogFilters;
+		filters                  : CatalogFilters;
 		onRemoveQuery?           : () => void;
 		onRemoveCategory?        : () => void;
 		onRemoveSubcategory?     : () => void;
@@ -16,7 +16,6 @@
 		onRemoveAttributeOption? : ( slug: string, value: string ) => void;
 		onRemoveOnlyOnSale?      : () => void;
 		onRemoveOnlyInStock?     : () => void;
-		onResetAll?              : () => void;
 		class?                   : string;
 	}
 
@@ -33,7 +32,6 @@
 		onRemoveAttributeOption,
 		onRemoveOnlyOnSale,
 		onRemoveOnlyInStock,
-		onResetAll,
 		class : className = '',
 	}: Props = $props();
 
@@ -41,15 +39,15 @@
 </script>
 
 {#if ( activeCount > 0 )}
-	<div class="flex flex-wrap items-center gap-2 { className }">
-		<span class="text-xs font-semibold text-muted-text flex items-center gap-1 mr-1">
+	<div class="flex flex-wrap items-center gap-1.5 sm:gap-2 { className }">
+		<span class="text-xs font-semibold text-muted-text flex items-center gap-1 mr-0.5">
 			<Sparkles class="w-3 h-3 text-gold-500" />
-			Filtros activos ({ activeCount }):
+			<span>Filtros ({ activeCount }):</span>
 		</span>
 
 		<!-- Search query chip -->
 		{#if ( filters.query )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/30">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/30">
 				<span>"{ filters.query }"</span>
 				<button
 					type="button"
@@ -64,7 +62,7 @@
 
 		<!-- Category chip -->
 		{#if ( filters.categorySlug )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Cat: { filters.categorySlug }</span>
 				<button
 					type="button"
@@ -79,7 +77,7 @@
 
 		<!-- Subcategory chip -->
 		{#if ( filters.subcategorySlug )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Subcat: { filters.subcategorySlug }</span>
 				<button
 					type="button"
@@ -94,7 +92,7 @@
 
 		<!-- Genders -->
 		{#each filters.genders as gen}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span class="capitalize">{ gen.toLowerCase() }</span>
 				<button
 					type="button"
@@ -109,7 +107,7 @@
 
 		<!-- Brands -->
 		{#each filters.brandSlugs as b}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span class="capitalize">{ b }</span>
 				<button
 					type="button"
@@ -124,7 +122,7 @@
 
 		<!-- Colors -->
 		{#each filters.colorFamilies as c}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span class="capitalize">{ c }</span>
 				<button
 					type="button"
@@ -139,7 +137,7 @@
 
 		<!-- Sizes -->
 		{#each filters.sizes as s}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Talla { s }</span>
 				<button
 					type="button"
@@ -154,7 +152,7 @@
 
 		<!-- Price range -->
 		{#if ( filters.priceMin !== null || filters.priceMax !== null )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary font-mono">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary font-mono">
 				<span>${ filters.priceMin ?? 0 } - ${ filters.priceMax ?? '∞' }</span>
 				<button
 					type="button"
@@ -170,7 +168,7 @@
 		<!-- Dynamic attributes -->
 		{#each Object.entries( filters.attributes ) as [ slug, vals ]}
 			{#each vals as val}
-				<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 					<span class="capitalize">{ slug }: { val }</span>
 					<button
 						type="button"
@@ -186,7 +184,7 @@
 
 		<!-- Only on sale -->
 		{#if ( filters.onlyOnSale )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold-500/15 text-gold-600 dark:text-gold-400 border border-gold-500/30">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gold-500/15 text-gold-600 dark:text-gold-400 border border-gold-500/30">
 				<span>Solo Ofertas</span>
 				<button
 					type="button"
@@ -201,7 +199,7 @@
 
 		<!-- Only in stock -->
 		{#if ( filters.onlyInStock )}
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
 				<span>En Stock</span>
 				<button
 					type="button"
@@ -213,15 +211,5 @@
 				</button>
 			</span>
 		{/if}
-
-		<!-- Reset all button -->
-		<button
-			type="button"
-			onclick={ onResetAll }
-			class="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline px-2 py-1 cursor-pointer transition-colors ml-1"
-		>
-			Limpiar todo
-		</button>
 	</div>
 {/if}
-
