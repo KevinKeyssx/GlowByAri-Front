@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { X, SlidersHorizontal, Sparkles } from '@lucide/svelte';
-	import type { CatalogFilters, FacetedResponse } from '$lib/types';
+	import type { CatalogFilters } from '$lib/types';
 	import FilterSidebar from './FilterSidebar.svelte';
+	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
 	interface Props {
 		isOpen     : boolean;
 		filters    : CatalogFilters;
-		facets     : FacetedResponse['facets'];
 		totalCount : number;
+		isLoading? : boolean;
 		onchange   : ( updated: Partial<CatalogFilters> ) => void;
 		onReset    : () => void;
 		onClose    : () => void;
@@ -16,8 +17,8 @@
 	let {
 		isOpen = false,
 		filters,
-		facets,
 		totalCount,
+		isLoading = false,
 		onchange,
 		onReset,
 		onClose,
@@ -39,7 +40,7 @@
 		<div class="p-4 border-b border-border flex items-center justify-between">
 			<div class="flex items-center gap-2">
 				<SlidersHorizontal class="w-4 h-4 text-rose-500" />
-				<h3 class="font-display font-bold text-base text-primary">
+				<h3 class="font-display font-bold text-base">
 					Filtros de Búsqueda
 				</h3>
 			</div>
@@ -58,7 +59,6 @@
 		<div class="flex-1 overflow-y-auto p-5">
 			<FilterSidebar
 				{ filters }
-				{ facets }
 				{ onchange }
 				{ onReset }
 			/>
@@ -79,10 +79,13 @@
 				onclick={ onClose }
 				class="flex-2 py-3 px-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs shadow-md shadow-rose-500/25 transition-all cursor-pointer flex items-center justify-center gap-1.5"
 			>
-				<Sparkles class="w-3.5 h-3.5" />
-				<span>Ver { totalCount } productos</span>
+				{#if ( isLoading )}
+					<Skeleton rounded="full" class="h-4 w-28 bg-white/30" />
+				{:else}
+					<Sparkles class="w-3.5 h-3.5" />
+					<span>Ver { totalCount } productos</span>
+				{/if}
 			</button>
 		</div>
 	</div>
 {/if}
-
