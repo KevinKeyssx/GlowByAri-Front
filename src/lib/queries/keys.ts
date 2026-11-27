@@ -16,6 +16,11 @@ export const queryKeys = {
 		all  : [ 'brands' ] as const,
 		list : () => [ 'brands', 'list' ] as const,
 	},
+	variants : {
+		all    : [ 'variants' ] as const,
+		colors : () => [ 'variants', 'colors' ] as const,
+		sizes  : () => [ 'variants', 'sizes' ] as const,
+	},
 	attributes : {
 		all  : [ 'attributes' ] as const,
 		list : () => [ 'attributes', 'list' ] as const,
