@@ -1,8 +1,13 @@
-import type { Gender } from './product';
-import type { Brand } from './brand';
-import type { Subcategory, Category } from './category';
-import type { ProductVariant, ProductImage, Product } from './product';
-import type { AttributeDefinition, AttributeOption } from './attribute';
+import type {
+	Gender,
+	Product,
+	ProductVariant,
+	ProductImagePoolItem,
+	ProductBrandSummary,
+	ProductCategorySummary,
+	ProductSubcategorySummary,
+	ProductAttributeWithDetails,
+} from './product';
 
 export type SortOption =
 	| 'relevancia'
@@ -30,42 +35,21 @@ export interface CatalogFilters {
 	pageSize        : number;
 }
 
-export interface FacetCount {
-	value : string;
-	label : string;
-	count : number;
-}
-
-export interface ColorFacet extends FacetCount {
-	hex : string;
-}
-
-export interface FacetedResponse {
+export interface PaginatedProductsResponse {
 	products   : ProductWithRelations[];
 	totalCount : number;
 	totalPages : number;
-	facets     : {
-		categories    : FacetCount[];
-		subcategories : FacetCount[];
-		genders       : FacetCount[];
-		brands        : FacetCount[];
-		colors        : ColorFacet[];
-		sizes         : FacetCount[];
-		priceRange    : { min: number; max: number };
-		attributes    : Record<string, FacetCount[]>;
-	};
+	page       : number;
+	pageSize   : number;
 }
 
 export interface ProductWithRelations extends Product {
-	brand       : Brand;
-	subcategory : Subcategory;
-	category    : Category;
+	brand       : ProductBrandSummary;
+	subcategory : ProductSubcategorySummary | null;
+	category    : ProductCategorySummary | null;
 	variants    : ProductVariant[];
-	images      : ProductImage[];
-	attributes  : Array<{
-		definition : AttributeDefinition;
-		option     : AttributeOption;
-	}>;
+	images?     : ProductImagePoolItem[];
+	attributes? : ProductAttributeWithDetails[];
 }
 
 export const DEFAULT_FILTERS: CatalogFilters = {
@@ -83,5 +67,5 @@ export const DEFAULT_FILTERS: CatalogFilters = {
 	onlyInStock     : false,
 	sort            : 'relevancia',
 	page            : 1,
-	pageSize        : 24,
+	pageSize        : 20,
 };
