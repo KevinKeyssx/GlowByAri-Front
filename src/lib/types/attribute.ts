@@ -12,6 +12,19 @@ export interface AttributeOption {
 	filterSlug   : string;
 }
 
+export interface AttributeOptionWithCount extends AttributeOption {
+	_count? : {
+		productAttributes : number;
+	};
+}
+
+export interface AttributeDefinitionWithOptions extends AttributeDefinition {
+	options : AttributeOptionWithCount[];
+	_count? : {
+		options : number;
+	};
+}
+
 export interface ProductAttribute {
 	productId         : string;
 	attributeOptionId : string;
