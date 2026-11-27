@@ -1,31 +1,25 @@
 <script lang="ts">
-	import { Sparkles, Frown, ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { Sparkles, Frown } from '@lucide/svelte';
 	import type { ProductWithRelations } from '$lib/types';
 	import ProductCard from './ProductCard.svelte';
 	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
 	interface Props {
-		products     : ProductWithRelations[];
-		isLoading?   : boolean;
-		page?        : number;
-		totalPages?  : number;
-		onPageChange?: ( page: number ) => void;
-		onReset?     : () => void;
-		class?       : string;
+		products   : ProductWithRelations[];
+		isLoading? : boolean;
+		onReset?   : () => void;
+		class?     : string;
 	}
 
 	let {
 		products,
-		isLoading    = false,
-		page         = 1,
-		totalPages   = 1,
-		onPageChange,
+		isLoading = false,
 		onReset,
-		class        : className = '',
+		class     : className = '',
 	}: Props = $props();
 </script>
 
-<div class="flex flex-col gap-8 w-full { className }">
+<div class="flex flex-col gap-6 w-full { className }">
 	{#if ( isLoading )}
 		<!-- Loading Skeletons -->
 		<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -75,43 +69,5 @@
 				<ProductCard { product } />
 			{/each}
 		</div>
-
-		<!-- Pagination -->
-		{#if ( totalPages > 1 )}
-			<div class="flex items-center justify-center gap-2 pt-6 border-t border-border">
-				<button
-					type="button"
-					disabled={ page <= 1 }
-					onclick={ () => onPageChange?.( page - 1 ) }
-					class="p-2.5 rounded-full border border-border hover:border-rose-400 text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-					aria-label="Página anterior"
-				>
-					<ChevronLeft class="w-4 h-4" />
-				</button>
-
-				<div class="flex items-center gap-1">
-					{#each Array.from( { length: totalPages }, ( _, i ) => i + 1 ) as p}
-						<button
-							type="button"
-							onclick={ () => onPageChange?.( p ) }
-							class="w-8 h-8 rounded-full text-xs font-semibold font-mono transition-all cursor-pointer { page === p ? 'bg-rose-500 text-white shadow-sm glow-rose' : 'text-secondary hover:bg-elevated' }"
-						>
-							{ p }
-						</button>
-					{/each}
-				</div>
-
-				<button
-					type="button"
-					disabled={ page >= totalPages }
-					onclick={ () => onPageChange?.( page + 1 ) }
-					class="p-2.5 rounded-full border border-border hover:border-rose-400 text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-					aria-label="Página siguiente"
-				>
-					<ChevronRight class="w-4 h-4" />
-				</button>
-			</div>
-		{/if}
 	{/if}
 </div>
-
