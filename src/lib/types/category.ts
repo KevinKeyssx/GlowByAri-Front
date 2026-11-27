@@ -2,8 +2,11 @@ export interface Category {
 	id       : string;
 	name     : string;
 	slug     : string;
-	imageUrl : string;
 	isActive : boolean;
+	_count?  : {
+		subcategories : number;
+		products?     : number;
+	};
 }
 
 export interface Subcategory {
@@ -12,4 +15,7 @@ export interface Subcategory {
 	name       : string;
 	slug       : string;
 	isActive   : boolean;
+	_count?    : {
+		products : number;
+	};
 }
