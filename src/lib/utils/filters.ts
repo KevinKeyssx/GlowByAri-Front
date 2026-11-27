@@ -14,8 +14,9 @@ export const serializeFilters = ( filters: CatalogFilters ): URLSearchParams => 
 	if ( filters.priceMax !== null )             params.set( 'pmax', String( filters.priceMax ) );
 	if ( filters.onlyOnSale )                    params.set( 'oferta', '1' );
 	if ( filters.onlyInStock )                   params.set( 'stock', '1' );
-	if ( filters.sort !== DEFAULT_FILTERS.sort ) params.set( 'orden', filters.sort );
-	if ( filters.page > 1 )                      params.set( 'pag', String( filters.page ) );
+	if ( filters.sort !== DEFAULT_FILTERS.sort )         params.set( 'orden', filters.sort );
+	if ( filters.page > 1 )                              params.set( 'pag', String( filters.page ) );
+	if ( filters.pageSize !== DEFAULT_FILTERS.pageSize ) params.set( 'limit', String( filters.pageSize ) );
 
 	for ( const [ slug, values ] of Object.entries( filters.attributes ) ) {
 		if ( values.length ) params.set( `attr_${ slug }`, values.join( ',' ) );
@@ -48,6 +49,10 @@ export const parseFilters = ( searchParams: URLSearchParams ): CatalogFilters =>
 		}
 	}
 
+	const rawLimit    = searchParams.get( 'limit' );
+	const parsedLimit = rawLimit ? Number( rawLimit ) : DEFAULT_FILTERS.pageSize;
+	const validLimit  = [ 20, 40, 80, 120 ].includes( parsedLimit ) ? parsedLimit : DEFAULT_FILTERS.pageSize;
+
 	return {
 		query           : searchParams.get( 'q' ) ?? '',
 		categorySlug    : searchParams.get( 'cat' ),
@@ -63,23 +68,34 @@ export const parseFilters = ( searchParams: URLSearchParams ): CatalogFilters =>
 		onlyInStock     : searchParams.get( 'stock' ) === '1',
 		sort            : validSort,
 		page            : Number( searchParams.get( 'pag' ) ?? 1 ),
-		pageSize        : DEFAULT_FILTERS.pageSize,
+		pageSize        : validLimit,
 	};
 };
 
+
 export const countActiveFilters = ( filters: CatalogFilters ): number => {
 	let count = 0;
-	if ( filters.query )                        count++;
-	if ( filters.categorySlug )                  count++;
-	if ( filters.subcategorySlug )               count++;
-	count += filters.genders.length;
+
+    if ( filters.query )                        count++;
+
+    if ( filters.categorySlug )                  count++;
+
+    if ( filters.subcategorySlug )               count++;
+
+    count += filters.genders.length;
 	count += filters.brandSlugs.length;
 	count += filters.colorFamilies.length;
 	count += filters.sizes.length;
-	if ( filters.priceMin !== null )             count++;
-	if ( filters.priceMax !== null )             count++;
-	if ( filters.onlyOnSale )                    count++;
-	if ( filters.onlyInStock )                   count++;
-	for ( const values of Object.values( filters.attributes ) ) count += values.length;
-	return count;
+
+    if ( filters.priceMin !== null )             count++;
+
+    if ( filters.priceMax !== null )             count++;
+
+    if ( filters.onlyOnSale )                    count++;
+
+    if ( filters.onlyInStock )                   count++;
+
+    for ( const values of Object.values( filters.attributes ) ) count += values.length;
+
+    return count;
 };
