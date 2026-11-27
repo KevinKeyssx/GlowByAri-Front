@@ -1,49 +1,48 @@
 <script lang="ts">
-	import type { ProductImage }    from '$lib/types';
-	import { getImagesByColor }     from '$lib/utils/colors';
+	import type { VariantImageResponse } from '$lib/types';
 
-
-    interface Props {
-		images       : ProductImage[];
+	interface Props {
+		images       : VariantImageResponse[];
 		colorFamily? : string | null;
 		productName  : string;
 		class?       : string;
 	}
 
-
-    let {
+	let {
 		images,
 		colorFamily = null,
 		productName,
 		class : className = '',
 	}: Props = $props();
 
+	const sortedImages = $derived<VariantImageResponse[]>(
+		[ ...( images || [] ) ].sort(
+			( a: VariantImageResponse, b: VariantImageResponse ): number => a.position - b.position
+		)
+	);
 
-    const activeImages = $derived( getImagesByColor( images, colorFamily ) );
+	let activeIndex = $state<number>( 0 );
 
-
-    let activeIndex = $state( 0 );
-
-	// Reset index when color changes
+	// Reset index when color or image list changes
 	$effect( () => {
-		if ( colorFamily !== undefined ) {
+		if ( colorFamily !== undefined || sortedImages.length >= 0 ) {
 			activeIndex = 0;
 		}
 	});
 
-	const currentImage = $derived(
-		activeImages[ activeIndex ]?.url ?? images[ 0 ]?.url,
+	const currentImage = $derived<VariantImageResponse | undefined>(
+		sortedImages[ activeIndex ] ?? sortedImages[ 0 ]
 	);
 </script>
 
 <div class="flex flex-col-reverse sm:flex-row gap-4 w-full { className }">
-	<!-- Thumbnails list (vertical scroll only when needed, zero horizontal scrollbar) -->
-	{#if ( activeImages.length > 1 )}
+	<!-- Thumbnails list -->
+	{#if ( sortedImages.length > 1 )}
 		<div
 			class="flex sm:flex-col gap-3 overflow-x-auto no-scrollbar sm:overflow-x-hidden sm:overflow-y-auto max-h-135 p-1.5 shrink-0"
 			style="scrollbar-width: none !important; scrollbar-color: transparent transparent !important; -ms-overflow-style: none !important;"
 		>
-			{#each activeImages as img, idx}
+			{#each sortedImages as img, idx ( img.id )}
 				<button
 					type="button"
 					onclick={ () => ( activeIndex = idx ) }
@@ -51,7 +50,7 @@
 				>
 					<img
 						src={ img.url }
-						alt="{ productName } miniatura { idx + 1 }"
+						alt={ img.altText || `${ productName } miniatura ${ idx + 1 }` }
 						class="w-full h-full object-cover object-center"
 					/>
 				</button>
@@ -63,8 +62,8 @@
 	<div class="flex-1 relative aspect-3/4 rounded-3xl overflow-hidden bg-elevated border border-border/80 shadow-lg">
 		{#if ( currentImage )}
 			<img
-				src={ currentImage }
-				alt={ productName }
+				src={ currentImage.url }
+				alt={ currentImage.altText || productName }
 				class="w-full h-full object-cover object-center transition-all duration-300"
 			/>
 		{:else}
