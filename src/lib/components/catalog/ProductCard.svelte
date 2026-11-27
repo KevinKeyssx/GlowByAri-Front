@@ -1,116 +1,175 @@
 <script lang="ts">
-	import { Sparkles } from '@lucide/svelte';
-
-    import {
-        getEffectivePrice,
-        calcDiscountPercent,
-        hasDiscount
-    }                                               from '$lib/utils/price';
+	import { Sparkles, Flame } from '@lucide/svelte';
+	import {
+		getEffectivePrice,
+		getVariantEffectivePrice,
+		getVariantOriginalPrice,
+		getVariantHasDiscount,
+		calcDiscountPercent,
+		hasDiscount,
+	} from '$lib/utils/price';
 	import type {
-        ProductWithRelations,
-        ProductVariant
-    }                                               from '$lib/types';
-	import { currencyStore }                        from '$lib/stores/currency.svelte';
-	import { convertAmount, formatMoney }           from '$lib/utils/currency';
-	import { groupByColorFamily, getImagesByColor } from '$lib/utils/colors';
-	import FavoriteButton                           from '$lib/components/ui/FavoriteButton.svelte';
-	import TelegramButton                           from '$lib/components/ui/TelegramButton.svelte';
-	// import WhatsAppButton                        from '$lib/components/ui/WhatsAppButton.svelte';
+		ProductWithRelations,
+		ProductVariant,
+		VariantImageResponse,
+	} from '$lib/types';
+	import { currencyStore } from '$lib/stores/currency.svelte';
+	import { convertAmount, formatMoney } from '$lib/utils/currency';
+	import {
+		groupByColorFamily,
+		getVariantPrimaryImage,
+		getProductFallbackImages,
+		type ColorGroup,
+	} from '$lib/utils/colors';
+	import FavoriteButton from '$lib/components/ui/FavoriteButton.svelte';
+	import TelegramButton from '$lib/components/ui/TelegramButton.svelte';
+	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
-
-    interface Props {
+	interface Props {
 		product : ProductWithRelations;
 		class?  : string;
 	}
 
-
-    interface DragScrollAction {
+	interface DragScrollAction {
 		destroy : () => void;
 	}
 
-
-    let {
+	let {
 		product,
 		class : className = '',
 	}: Props = $props();
 
-	// Color groups derived from variants
-	const colorGroups = $derived( groupByColorFamily( product.variants ) );
+	const colorGroups = $derived<ColorGroup[]>(
+		groupByColorFamily( product.variants || [] )
+	);
 
-	// Selected or hovered color family
 	let activeColorFamily = $state<string | null>( null );
-
-	// Selected size for exact WhatsApp ordering
 	let selectedSize = $state<string | null>( null );
 
-	// Initialize active color to first available
 	$effect( () => {
-		if ( !activeColorFamily && colorGroups.length > 0 ) {
-			activeColorFamily = colorGroups[ 0 ].colorFamily;
+		const groups: ColorGroup[] = colorGroups;
+		if ( groups.length === 0 ) {
+			activeColorFamily = null;
+			return;
 		}
-	} );
+		if ( !activeColorFamily || !groups.some( ( g: ColorGroup ): boolean => g.colorFamily === activeColorFamily ) ) {
+			activeColorFamily = groups[ 0 ].colorFamily;
+		}
+	});
 
-	// Get images for active color
-	const currentImages = $derived( getImagesByColor( product.images, activeColorFamily ) );
-	const primaryImage  = $derived( currentImages[ 0 ]?.url ?? product.images[ 0 ]?.url );
-
-	// Available sizes for the active color
-	const activeVariants = $derived(
-		product.variants.filter( ( v: ProductVariant ): boolean =>
-			activeColorFamily ? v.colorFamily === activeColorFamily : true,
-		),
+	const activeColorGroup = $derived<ColorGroup | undefined>(
+		colorGroups.find( ( g: ColorGroup ): boolean => g.colorFamily === activeColorFamily ) ?? colorGroups[ 0 ]
 	);
 
-	const activeColorObj = $derived(
-		colorGroups.find( ( g ) => g.colorFamily === activeColorFamily ),
+	const activeVariants = $derived<ProductVariant[]>(
+		activeColorGroup
+			? activeColorGroup.variants
+			: ( product.variants || [] )
 	);
-	const activeColorName = $derived( activeColorObj?.colorName ?? activeColorFamily );
 
-	const hasSelectedSize = $derived(
-		activeVariants.some( ( v ) => v.size === selectedSize ),
+	const activeColorName = $derived<string>(
+		activeColorGroup?.colorName ?? activeColorFamily ?? 'Único'
 	);
-	const resolvedSize = $derived(
-		hasSelectedSize ? selectedSize : ( activeVariants[ 0 ]?.size ?? null ),
+
+	const hasSelectedSize = $derived<boolean>(
+		activeVariants.some( ( v: ProductVariant ): boolean => v.size === selectedSize )
+	);
+
+	const resolvedVariant = $derived<ProductVariant | null>(
+		hasSelectedSize
+			? ( activeVariants.find( ( v: ProductVariant ): boolean => v.size === selectedSize ) ?? null )
+			: ( activeVariants.find( ( v: ProductVariant ): boolean => v.stock > 0 ) ?? activeVariants[ 0 ] ?? null )
+	);
+
+	const resolvedSize = $derived<string | null>(
+		resolvedVariant?.size ?? null
 	);
 
 	const selectSize = ( size: string ): void => {
 		selectedSize = size;
 	};
 
-	// Prices converted to active currency
-	const effectiveClpPrice = $derived( getEffectivePrice( product ) );
-	const baseClpPrice      = $derived( product.basePrice );
+	const selectColor = ( colorFamily: string ): void => {
+		activeColorFamily = colorFamily;
+	};
 
-	const displayPrice = $derived(
+	// Imagen reactiva desde el nuevo contrato por variantes
+	const primaryImage = $derived.by<VariantImageResponse | null>( (): VariantImageResponse | null => {
+		const variantImg: VariantImageResponse | null = getVariantPrimaryImage( resolvedVariant );
+		if ( variantImg ) return variantImg;
+
+		if ( activeColorGroup?.primaryImage ) {
+			return activeColorGroup.primaryImage;
+		}
+
+		const fallbackImages: VariantImageResponse[] = getProductFallbackImages( product.variants );
+		return fallbackImages[ 0 ] ?? null;
+	});
+
+	// Regla de Stock: NO mostrar el número si hay > 5; solo mostrar si <= 5 con ícono de fuego
+	const activeVariantStock = $derived<number>(
+		resolvedVariant ? ( Number( resolvedVariant.stock ) || 0 ) : ( activeColorGroup?.totalStock ?? 0 )
+	);
+
+	const isColorOutOfStock = $derived<boolean>(
+		activeColorGroup
+			? activeColorGroup.totalStock <= 0
+			: ( activeVariants.length > 0 && activeVariants.every( ( v: ProductVariant ): boolean => v.stock <= 0 ) )
+	);
+
+	const isLowStock = $derived<boolean>(
+		activeVariantStock > 0 && activeVariantStock <= 5
+	);
+
+	// Precios reactivos en moneda activa
+	const effectiveClpPrice = $derived<number>(
+		resolvedVariant
+			? getVariantEffectivePrice( resolvedVariant, product )
+			: getEffectivePrice( product )
+	);
+
+	const baseClpPrice = $derived<number>(
+		resolvedVariant
+			? getVariantOriginalPrice( resolvedVariant, product )
+			: product.basePrice
+	);
+
+	const isDiscounted = $derived<boolean>(
+		resolvedVariant
+			? getVariantHasDiscount( resolvedVariant, product )
+			: hasDiscount( product )
+	);
+
+	const displayPrice = $derived<string>(
 		formatMoney(
 			convertAmount( effectiveClpPrice, 'CLP', currencyStore.active ),
 			currencyStore.active,
-		),
+		)
 	);
 
-	const displayBasePrice = $derived(
-		hasDiscount( product )
+	const displayBasePrice = $derived<string | null>(
+		isDiscounted
 			? formatMoney(
 				convertAmount( baseClpPrice, 'CLP', currencyStore.active ),
 				currencyStore.active,
 			)
-			: null,
+			: null
 	);
 
-	const discountPercent = $derived(
-		hasDiscount( product )
-			? calcDiscountPercent( product.basePrice, product.discountPrice! )
-			: 0,
+	const discountPercent = $derived<number>(
+		isDiscounted
+			? calcDiscountPercent( baseClpPrice, effectiveClpPrice )
+			: 0
 	);
 
-	// Drag-to-scroll action for size chips & scrollable containers
+	// Drag-to-scroll action for size chips
 	const dragScroll = ( node: HTMLElement ): DragScrollAction => {
-		let isDown = false;
-		let startX = 0;
-		let startScrollLeft = 0;
-		let hasDragged = false;
+		let isDown: boolean = false;
+		let startX: number = 0;
+		let startScrollLeft: number = 0;
+		let hasDragged: boolean = false;
 		let dragTimer: ReturnType<typeof setTimeout> | null = null;
-		const DRAG_THRESHOLD = 8;
+		const DRAG_THRESHOLD: number = 8;
 
 		const onMouseDown = ( e: MouseEvent ): void => {
 			if ( e.button !== 0 ) {
@@ -126,14 +185,14 @@
 			if ( !isDown ) {
 				return;
 			}
-			const dx = ( e.clientX - startX );
+			const dx: number = e.clientX - startX;
 			if ( !hasDragged && Math.abs( dx ) > DRAG_THRESHOLD ) {
 				hasDragged = true;
 				node.classList.add( 'cursor-grabbing' );
 				node.classList.remove( 'cursor-grab' );
 			}
 			if ( hasDragged ) {
-				node.scrollLeft = ( startScrollLeft - dx );
+				node.scrollLeft = startScrollLeft - dx;
 			}
 		};
 
@@ -149,7 +208,7 @@
 				if ( dragTimer ) {
 					clearTimeout( dragTimer );
 				}
-				dragTimer = setTimeout( () => {
+				dragTimer = setTimeout( (): void => {
 					hasDragged = false;
 				}, 80 );
 			}
@@ -193,7 +252,7 @@
 				node.removeEventListener( 'wheel', onWheel );
 				node.removeEventListener( 'click', onCaptureClick, true );
 				node.removeEventListener( 'dragstart', onDragStart );
-			}
+			},
 		};
 	};
 </script>
@@ -211,8 +270,8 @@
 		>
 			{#if ( primaryImage )}
 				<img
-					src={ primaryImage }
-					alt={ product.name }
+					src={ primaryImage.url }
+					alt={ primaryImage.altText || product.name }
 					loading="lazy"
 					class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
 				/>
@@ -224,8 +283,8 @@
 		</a>
 
 		<!-- Floating Badges Top Left -->
-		<div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
-			{#if ( hasDiscount( product ) )}
+		<div class="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10 pointer-events-none">
+			{#if ( isDiscounted )}
 				<span
 					class="px-2.5 py-1 text-[11px] font-bold tracking-tight rounded-full bg-gold-500 text-white shadow-md shadow-gold-500/30 glow-gold"
 				>
@@ -241,19 +300,25 @@
 					Glow
 				</span>
 			{/if}
+
+			{#if ( isLowStock )}
+				<span
+					class="px-2.5 py-1 text-[10px] font-bold tracking-tight rounded-full bg-orange-600 text-white shadow-md shadow-orange-600/40 flex items-center gap-1 animate-pulse"
+				>
+					<Flame class="w-3 h-3 fill-amber-300 text-amber-200 shrink-0" />
+					<span>{ activeVariantStock === 1 ? '¡Última unidad!' : `¡Solo quedan ${ activeVariantStock }!` }</span>
+				</span>
+			{:else if ( isColorOutOfStock )}
+				<span
+					class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-black/80 text-white/90 border border-white/15 backdrop-blur-sm"
+				>
+					Agotado
+				</span>
+			{/if}
 		</div>
 
 		<!-- Actions Top Right: Telegram & Favorite -->
 		<div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-			<!-- WhatsAppButton guardado para uso futuro
-			<WhatsAppButton
-				{ product }
-				selectedColor={ activeColorName }
-				selectedSize={ resolvedSize }
-				variant="icon"
-				size="sm"
-			/>
-			-->
 			<TelegramButton
 				{ product }
 				selectedColor={ activeColorName }
@@ -272,22 +337,24 @@
 		{#if ( activeVariants.length > 0 )}
 			<div
 				use:dragScroll
-				class="absolute bottom-3 inset-x-2 z-10 overflow-x-auto no-scrollbar opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hidden sm:flex cursor-grab select-none py-1"
+				class="absolute bottom-2 inset-x-1 z-10 overflow-x-auto no-scrollbar opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hidden sm:flex cursor-grab select-none py-2"
 				style="scrollbar-width: none !important; scrollbar-color: transparent transparent !important; -ms-overflow-style: none !important;"
 			>
 				<div
-					class="flex items-center gap-1.5 px-2 { activeVariants.length > 5 ? 'justify-start' : 'justify-center' } min-w-full w-max"
+					class="flex items-center gap-2 px-3 { activeVariants.length > 5 ? 'justify-start' : 'justify-center' } min-w-full w-max"
 				>
 					{#each activeVariants as v ( v.id )}
-						<button
-							type="button"
-							disabled={ v.stock <= 0 }
-							onclick={ () => selectSize( v.size ) }
-							class="w-7 h-7 min-w-7 rounded-full flex items-center justify-center text-[10px] font-bold font-mono shrink-0 select-none shadow-md backdrop-blur-sm transition-all duration-150 cursor-pointer { v.stock > 0 ? ( resolvedSize === v.size ? 'bg-rose-500 text-white ring-2 ring-white scale-110 shadow-rose-500/50' : 'bg-black/85 text-white hover:scale-110 hover:bg-black' ) : 'bg-black/35 text-white/30 line-through cursor-not-allowed' }"
-							title={ v.stock > 0 ? `${ v.size } - ${ v.stock } disponibles` : `${ v.size } - Agotada` }
-						>
-							{ v.size }
-						</button>
+						{@const sizeTooltip = v.stock <= 0 ? `${ v.size } - Agotada` : ( v.stock <= 5 ? `${ v.size } - ¡Solo quedan ${ v.stock }!` : `${ v.size } - Disponible` )}
+						<Tooltip text={ sizeTooltip }>
+							<button
+								type="button"
+								disabled={ v.stock <= 0 }
+								onclick={ () => selectSize( v.size ) }
+								class="w-7 h-7 min-w-7 rounded-full flex items-center justify-center text-[10px] font-bold font-mono shrink-0 select-none shadow-md backdrop-blur-sm transition-all duration-150 cursor-pointer { v.stock > 0 ? ( resolvedSize === v.size ? 'bg-rose-500 text-white ring-2 ring-white scale-110 shadow-rose-500/50' : 'bg-black/85 text-white hover:scale-110 hover:bg-black' ) : 'bg-black/35 text-white/30 line-through cursor-not-allowed' }"
+							>
+								{ v.size }
+							</button>
+						</Tooltip>
 					{/each}
 				</div>
 			</div>
@@ -298,40 +365,42 @@
 	<div class="p-5 flex flex-col flex-1 justify-between gap-3">
 		<div class="flex flex-col gap-1.5">
 			<div class="flex items-center justify-between text-xs text-muted-text">
-				<span class="font-semibold uppercase tracking-wider text-[10px] text-rose-500">
-					{ product.brand.name }
+				<span class="font-semibold uppercase tracking-wider text-[10px] text-rose-500 truncate max-w-[50%]">
+					{ product.brand?.name ?? '' }
 				</span>
-				<span class="text-[11px] capitalize">
-					{ product.subcategory.name }
+				<span class="text-[11px] capitalize truncate max-w-[50%]">
+					{ product.subcategory?.name ?? product.category?.name ?? '' }
 				</span>
 			</div>
 
-			<a
-				href="/producto/{ product.slug }"
-				class="font-display font-medium text-sm text-primary group-hover:text-rose-500 transition-colors line-clamp-1"
-				title={ product.name }
-			>
-				{ product.name }
-			</a>
+			<Tooltip text={ product.name }>
+				<a
+					href="/producto/{ product.slug }"
+					class="font-display font-medium text-sm text-primary group-hover:text-rose-500 transition-colors line-clamp-1"
+				>
+					{ product.name }
+				</a>
+			</Tooltip>
 		</div>
 
 		<!-- Color Swatches & Price Footer -->
 		<div class="flex items-center justify-between pt-2 border-t border-border/50 gap-2">
 			<!-- Color circles -->
 			<div
-				class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1.5"
+				class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-2.5 px-2.5 -my-1.5 -mx-1.5"
 				style="scrollbar-width: none !important; scrollbar-color: transparent transparent !important; -ms-overflow-style: none !important;"
 			>
 				{#each colorGroups as group ( group.colorFamily )}
-					<button
-						type="button"
-						onclick={ () => ( activeColorFamily = group.colorFamily ) }
-						onmouseenter={ () => ( activeColorFamily = group.colorFamily ) }
-						aria-label={ group.colorName }
-						title={ group.colorName }
-						class="w-4 h-4 rounded-full border shrink-0 transition-all duration-150 cursor-pointer { activeColorFamily === group.colorFamily ? 'ring-2 ring-rose-400 ring-offset-2 ring-offset-subtle scale-110' : 'border-border/80 hover:scale-110' }"
-						style="background-color: { group.colorHex };"
-					></button>
+					<Tooltip text={ group.colorName }>
+						<button
+							type="button"
+							onclick={ () => selectColor( group.colorFamily ) }
+							onmouseenter={ () => selectColor( group.colorFamily ) }
+							aria-label={ group.colorName }
+							class="w-4 h-4 rounded-full border shrink-0 transition-all duration-150 cursor-pointer { activeColorFamily === group.colorFamily ? 'ring-2 ring-rose-400 ring-offset-2 ring-offset-subtle scale-110' : 'border-border/80 hover:scale-110' }"
+							style="background-color: { group.colorHex };"
+						></button>
+					</Tooltip>
 				{/each}
 			</div>
 
@@ -342,7 +411,7 @@
 						{ displayBasePrice }
 					</span>
 				{/if}
-				<span class="text-sm font-bold text-primary font-mono { hasDiscount( product ) ? 'text-rose-500' : '' }">
+				<span class="text-sm font-bold text-primary font-mono { isDiscounted ? 'text-rose-500' : '' }">
 					{ displayPrice }
 				</span>
 			</div>
