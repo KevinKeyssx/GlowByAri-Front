@@ -7,32 +7,38 @@ export const normalizeSearch = ( str: string ): string =>
 	removeDiacritics( str ).toLowerCase().trim();
 
 export const fuzzyMatch = ( needle: string, haystack: string ): boolean => {
-	const n = normalizeSearch( needle );
-	const h = normalizeSearch( haystack );
-	if ( h.includes( n ) ) return true;
-	// Simple typo tolerance: check if needle chars appear in order
-	let ni = 0;
-	for ( let i = 0; i < h.length && ni < n.length; i++ ) {
+	const n: string = normalizeSearch( needle );
+	const h: string = normalizeSearch( haystack );
+
+    if ( h.includes( n ) ) return true;
+
+    let ni: number = 0;
+
+    for ( let i: number = 0; i < h.length && ni < n.length; i++ ) {
 		if ( h[ i ] === n[ ni ] ) ni++;
 	}
 	return ni === n.length && n.length > 2;
 };
+
 
 export const searchProducts = (
 	products : ProductWithRelations[],
 	query    : string,
 ): ProductWithRelations[] => {
 	if ( !query.trim() ) return products;
-	const q = normalizeSearch( query );
-	return products.filter( ( p ) => {
-		const fields = [
+
+    const q: string = normalizeSearch( query );
+
+    return products.filter( ( p: ProductWithRelations ): boolean => {
+		const fields: string[] = [
 			p.name,
-			p.brand.name,
-			p.subcategory.name,
-			p.category.name,
+			p.brand?.name ?? '',
+			p.subcategory?.name ?? '',
+			p.category?.name ?? '',
 			p.description,
-			...p.searchKeywords,
-		];
-		return fields.some( ( f ) => fuzzyMatch( q, f ) );
-	} );
+			...( p.searchKeywords ?? [] ),
+		].filter( Boolean );
+
+        return fields.some( ( f: string ): boolean => fuzzyMatch( q, f ) );
+	});
 };
