@@ -1,33 +1,43 @@
 <script lang="ts">
 	import { page } from '$app/state';
-
-    import { Sparkles, Truck, ChevronRight } from '@lucide/svelte';
+	import { Sparkles, Truck, ChevronRight } from '@lucide/svelte';
 	import {
-        createProductQuery,
-        createCatalogQuery
-    }                               from '$lib/queries/catalog.queries';
-	import { DEFAULT_FILTERS }      from '$lib/types';
-	import { groupByColorFamily }   from '$lib/utils/colors';
-	import ProductGallery           from '$lib/components/product/ProductGallery.svelte';
-	import ProductPrice             from '$lib/components/product/ProductPrice.svelte';
-	import ProductColorPicker       from '$lib/components/product/ProductColorPicker.svelte';
-	import ProductSizePicker        from '$lib/components/product/ProductSizePicker.svelte';
-	import ProductAttributes        from '$lib/components/product/ProductAttributes.svelte';
-	import RelatedProducts          from '$lib/components/product/RelatedProducts.svelte';
-	import Skeleton                 from '$lib/components/ui/Skeleton.svelte';
-	import FavoriteButton           from '$lib/components/ui/FavoriteButton.svelte';
-	import TelegramButton           from '$lib/components/ui/TelegramButton.svelte';
-	// import WhatsAppButton        from '$lib/components/ui/WhatsAppButton.svelte';
+		createProductQuery,
+		createCatalogQuery,
+	}                           from '$lib/queries/catalog.queries';
+	import {
+		DEFAULT_FILTERS,
+		type ProductVariant,
+		type VariantImageResponse,
+	}                           from '$lib/types';
+	import {
+		groupByColorFamily,
+		getProductFallbackImages,
+		type ColorGroup,
+	}                           from '$lib/utils/colors';
+	import {
+		getVariantEffectivePrice,
+		getVariantOriginalPrice,
+	}                           from '$lib/utils/price';
+	import ProductGallery       from '$lib/components/product/ProductGallery.svelte';
+	import ProductPrice         from '$lib/components/product/ProductPrice.svelte';
+	import ProductColorPicker   from '$lib/components/product/ProductColorPicker.svelte';
+	import ProductSizePicker    from '$lib/components/product/ProductSizePicker.svelte';
+	import ProductAttributes    from '$lib/components/product/ProductAttributes.svelte';
+	import RelatedProducts      from '$lib/components/product/RelatedProducts.svelte';
+	import Skeleton             from '$lib/components/ui/Skeleton.svelte';
+	import FavoriteButton       from '$lib/components/ui/FavoriteButton.svelte';
+	import TelegramButton       from '$lib/components/ui/TelegramButton.svelte';
 
-
-    const slug          = $derived( page.params.slug! );
-    const productQuery  = createProductQuery( () => slug );
+	const slug          = $derived<string>( page.params.slug! );
+	const productQuery  = createProductQuery( () => slug );
 	const product       = $derived( productQuery.data );
 	const catalogQuery  = createCatalogQuery( () => DEFAULT_FILTERS );
 
-
 	// Color groups
-	const colorGroups = $derived( product ? groupByColorFamily( product.variants ) : [] );
+	const colorGroups = $derived<ColorGroup[]>(
+		product ? groupByColorFamily( product.variants ) : []
+	);
 
 	// Active selected color family
 	let selectedColorFamily = $state<string | null>( null );
@@ -37,46 +47,77 @@
 
 	// Auto-select first color when product loads
 	$effect( () => {
-		if ( colorGroups.length > 0 && !selectedColorFamily ) {
+		if ( colorGroups.length > 0 && ( !selectedColorFamily || !colorGroups.some( ( g: ColorGroup ): boolean => g.colorFamily === selectedColorFamily ) ) ) {
 			selectedColorFamily = colorGroups[ 0 ].colorFamily;
 		}
 	});
 
 	// Active variants for currently selected color
-	const activeVariants = $derived(
+	const activeVariants = $derived<ProductVariant[]>(
 		product
-			? product.variants.filter( ( v ) =>
+			? product.variants.filter( ( v: ProductVariant ): boolean =>
 				selectedColorFamily ? v.colorFamily === selectedColorFamily : true,
 			)
-			: [],
+			: []
 	);
 
-	// Auto-select first available size
+	// Auto-select first available size when color/variants change
 	$effect( () => {
 		if ( activeVariants.length > 0 ) {
-			const firstInStock = activeVariants.find( ( v ) => v.stock > 0 );
-			selectedSize = firstInStock?.size ?? activeVariants[ 0 ].size;
+			const hasCurrent: boolean = activeVariants.some( ( v: ProductVariant ): boolean => v.size === selectedSize && v.stock > 0 );
+
+            if ( !hasCurrent ) {
+				const firstInStock: ProductVariant | undefined = activeVariants.find( ( v: ProductVariant ): boolean => v.stock > 0 );
+				selectedSize = firstInStock?.size ?? activeVariants[ 0 ].size;
+			}
 		}
-	} );
+	});
 
 	// Active variant selected (size + color)
-	const selectedVariant = $derived(
-		activeVariants.find( ( v ) => v.size === selectedSize ),
+	const selectedVariant = $derived<ProductVariant | undefined>(
+		activeVariants.find( ( v: ProductVariant ): boolean => v.size === selectedSize )
 	);
 
-	const selectedColorGroup = $derived(
-		colorGroups.find( ( g ) => g.colorFamily === ( selectedColorFamily ?? colorGroups[ 0 ]?.colorFamily ) ),
-	);
-	const selectedColorName = $derived( selectedColorGroup?.colorName ?? selectedColorFamily );
 
-	// Effective price of active variant or base price
-	const effectivePrice = $derived(
-		selectedVariant?.price ?? product?.discountPrice ?? product?.basePrice ?? 0,
+    const selectedColorGroup = $derived<ColorGroup | undefined>(
+		colorGroups.find( ( g: ColorGroup ): boolean => g.colorFamily === ( selectedColorFamily ?? colorGroups[ 0 ]?.colorFamily ) )
 	);
 
-	const originalPrice = $derived(
-		selectedVariant?.price ?? product?.basePrice ?? 0,
+
+    const selectedColorName = $derived<string | null>(
+		selectedColorGroup?.colorName ?? selectedColorFamily
 	);
+
+	// Galería para el color seleccionado (con fallback a la primera galería disponible del producto)
+	const galleryImages = $derived.by<VariantImageResponse[]>( (): VariantImageResponse[] => {
+		if ( selectedColorGroup && selectedColorGroup.images.length > 0 ) {
+			return selectedColorGroup.images;
+		}
+
+		if ( product ) {
+			return getProductFallbackImages( product.variants );
+		}
+
+		return [];
+	});
+
+	// Effective & original price of active variant or base price
+	const effectivePrice = $derived.by<number>( (): number => {
+		if ( !product ) return 0;
+
+        if ( selectedVariant ) return getVariantEffectivePrice( selectedVariant, product );
+
+        return product.discountPrice ?? product.basePrice;
+	});
+
+
+	const originalPrice = $derived.by<number>( (): number => {
+		if ( !product ) return 0;
+
+        if ( selectedVariant ) return getVariantOriginalPrice( selectedVariant, product );
+
+        return product.basePrice;
+	});
 </script>
 
 <svelte:head>
@@ -93,23 +134,25 @@
 	<nav class="flex items-center gap-2 text-xs text-muted-text">
 		<a href="/" class="hover:text-primary transition-colors">Inicio</a>
 
-        <ChevronRight class="w-3.5 h-3.5" />
+		<ChevronRight class="w-3.5 h-3.5" />
 
-        <a href="/catalogo" class="hover:text-primary transition-colors">Catálogo</a>
+		<a href="/catalogo" class="hover:text-primary transition-colors">Catálogo</a>
 
-        <ChevronRight class="w-3.5 h-3.5" />
+		<ChevronRight class="w-3.5 h-3.5" />
 
-        {#if ( product )}
-			<a
-				href="/catalogo?categoria={ product.category.slug }"
-				class="hover:text-primary transition-colors capitalize"
-			>
-				{ product.category.name }
-			</a>
+		{#if ( product )}
+			{#if ( product.category )}
+				<a
+					href="/catalogo?cat={ product.category.slug }"
+					class="hover:text-primary transition-colors capitalize"
+				>
+					{ product.category.name }
+				</a>
 
-            <ChevronRight class="w-3.5 h-3.5" />
+				<ChevronRight class="w-3.5 h-3.5" />
+			{/if}
 
-            <span class="text-primary font-medium truncate max-w-xs">{ product.name }</span>
+			<span class="text-primary font-medium truncate max-w-xs">{ product.name }</span>
 		{:else}
 			<Skeleton class="h-3 w-24 rounded-sm" />
 		{/if}
@@ -145,7 +188,7 @@
 			<!-- Left: Gallery -->
 			<div class="w-full">
 				<ProductGallery
-					images={ product.images }
+					images={ galleryImages }
 					colorFamily={ selectedColorFamily }
 					productName={ product.name }
 				/>
@@ -157,7 +200,7 @@
 				<div class="space-y-2">
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-bold uppercase tracking-wider text-rose-500">
-							{ product.brand.name }
+							{ product.brand?.name ?? '' }
 						</span>
 
 						<div class="flex items-center gap-1.5">
@@ -210,30 +253,9 @@
 					/>
 				{/if}
 
-				<!-- Actions: WhatsApp Order & Favorite (Agregar a la bolsa comentado) -->
+				<!-- Actions: Telegram & Favorite -->
 				<div class="flex items-center gap-3 pt-2">
-					<!--
-					<button
-						type="button"
-						onclick={ handleAddToCart }
-						class="flex-1 py-4 px-6 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-lg shadow-rose-500/30 glow-rose transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
-					>
-						<ShoppingBag class="w-4 h-4" />
-						<span>Agregar a la Bolsa</span>
-					</button>
-					-->
-
 					<div class="flex-1">
-						<!-- WhatsAppButton guardado para uso futuro
-						<WhatsAppButton
-							{ product }
-							selectedColor={ selectedColorName }
-							{ selectedSize }
-							variant="full"
-							size="lg"
-							label="Encargar por WhatsApp"
-						/>
-						-->
 						<TelegramButton
 							{ product }
 							selectedColor={ selectedColorName }
@@ -251,7 +273,7 @@
 					/>
 				</div>
 
-				<!-- Guarantees Pills (Atención boutique & entregas coordinadas) -->
+				<!-- Guarantees Pills -->
 				<div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-subtle border border-border text-center text-[11px] text-secondary">
 					<div class="flex flex-col items-center gap-1">
 						<svg
@@ -280,7 +302,7 @@
 		</div>
 
 		<!-- Related Products -->
-		{#if ( catalogQuery.data )}
+		{#if ( catalogQuery.data && product.category )}
 			<RelatedProducts
 				currentProductId={ product.id }
 				categorySlug={ product.category.slug }
