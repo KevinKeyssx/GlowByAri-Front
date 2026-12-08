@@ -12,10 +12,10 @@
 	}: Props = $props();
 </script>
 
-<div class="flex flex-col gap-4 rounded-3xl p-6 bg-subtle border border-border { className }">
-	<h3 class="font-display font-bold text-base">
+<div class="glow-card flex flex-col gap-4 rounded-3xl p-6 bg-subtle border border-border { className }">
+	<h2 class="font-display font-bold text-base">
 		Ficha Técnica & Detalles
-	</h3>
+	</h2>
 
 	<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs">
 		<div class="flex items-center justify-between pb-2 border-b border-border/60">

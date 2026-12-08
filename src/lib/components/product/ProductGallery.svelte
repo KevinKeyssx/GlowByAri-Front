@@ -46,11 +46,15 @@
 				<button
 					type="button"
 					onclick={ () => ( activeIndex = idx ) }
-					class="relative w-18 h-22 sm:w-20 sm:h-26 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer shrink-0 { activeIndex === idx ? 'border-rose-500 ring-2 ring-rose-500/20 scale-102' : 'border-border opacity-70 hover:opacity-100' }"
+					class="glow-interactive relative w-18 h-22 sm:w-20 sm:h-26 rounded-2xl overflow-hidden border-2 cursor-pointer shrink-0 { activeIndex === idx ? 'border-rose-500 ring-2 ring-rose-500/25 shadow-[0_0_16px_rgba(244,114,182,0.3)] scale-102' : 'border-border opacity-70 hover:opacity-100 hover:border-rose-400/60' }"
 				>
 					<img
 						src={ img.url }
 						alt={ img.altText || `${ productName } miniatura ${ idx + 1 }` }
+						width="80"
+						height="104"
+						loading="lazy"
+						decoding="async"
 						class="w-full h-full object-cover object-center"
 					/>
 				</button>
@@ -59,11 +63,15 @@
 	{/if}
 
 	<!-- Main Image View -->
-	<div class="flex-1 relative aspect-3/4 rounded-3xl overflow-hidden bg-elevated border border-border/80 shadow-lg">
+	<div class="glow-card flex-1 relative aspect-3/4 rounded-3xl overflow-hidden bg-elevated border border-border/80 shadow-lg">
 		{#if ( currentImage )}
 			<img
 				src={ currentImage.url }
 				alt={ currentImage.altText || productName }
+				width="900"
+				height="1200"
+				fetchpriority="high"
+				decoding="async"
 				class="w-full h-full object-cover object-center transition-all duration-300"
 			/>
 		{:else}
