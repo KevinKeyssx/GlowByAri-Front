@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
 	import { goto } from '$app/navigation';
+	import type { PageData } from './$types';
 
 	import { SlidersHorizontal, Sparkles, RotateCcw } from '@lucide/svelte';
 
@@ -9,12 +10,18 @@
 		serializeFilters,
 		countActiveFilters,
 	}                               from '$lib/utils/filters';
+	import {
+		buildBreadcrumbSchema,
+		buildItemListSchema,
+		type JsonLdNode,
+	}                               from '$lib/utils/seo';
 	import type {
 		CatalogFilters,
 		SortOption,
 		Gender,
 	}                               from '$lib/types';
 	import { createCatalogQuery }   from '$lib/queries/catalog.queries';
+	import SeoHead                  from '$lib/components/seo/SeoHead.svelte';
 	import SearchBar                from '$lib/components/catalog/SearchBar.svelte';
 	import SortSelector             from '$lib/components/catalog/SortSelector.svelte';
 	import PageSizeSelector         from '$lib/components/catalog/PageSizeSelector.svelte';
@@ -24,11 +31,30 @@
 	import ActiveFilters            from '$lib/components/catalog/ActiveFilters.svelte';
 	import ProductGrid              from '$lib/components/catalog/ProductGrid.svelte';
 
+	interface Props {
+		data : PageData;
+	}
+
+	let { data }: Props = $props();
+
+	// Active URL supports both normal SSR/navigation (`page.url`) and shallow filter updates (`page.shallow.url`)
+	const activeUrl = $derived( page.shallow?.url ?? page.url );
+
 	// Filters derived directly from current URL searchParams (single source of truth)
-	const currentFilters = $derived( parseFilters( new URLSearchParams( page.url.search ) ) );
+	const currentFilters = $derived( parseFilters( new URLSearchParams( activeUrl.search ) ) );
+
+	// Hydrate initial SSR data only when URL matches initial SSR query
+	const initialCatalogForCurrentFilters = $derived(
+		JSON.stringify( currentFilters ) === JSON.stringify( data.initialFilters )
+			? ( data.initialCatalog ?? undefined )
+			: undefined
+	);
 
 	// Reactive TanStack query based on URL filters
-	const catalogQuery = createCatalogQuery( () => currentFilters );
+	const catalogQuery = createCatalogQuery(
+		() => currentFilters,
+		() => initialCatalogForCurrentFilters,
+	);
 
 	// Mobile filter drawer state
 	let isDrawerOpen = $state( false );
@@ -45,36 +71,89 @@
 		const targetUrl     = queryStr ? `/catalogo?${ queryStr }` : '/catalogo';
 
 		goto( targetUrl, {
-			replaceState : true,
+			replace : true,
+			shallow : true,
 		} );
 	};
 
 	const resetAllFilters = (): void => {
 		goto( '/catalogo', {
-			replaceState : true,
+			replace : true,
+			shallow : true,
 		} );
 	};
 
 	const activeCount = $derived( countActiveFilters( currentFilters ) );
+
+	const hasUrlParams = $derived<boolean>(
+		activeUrl.search.length > 0 || ( !page.shallow && data.hasQueryParams )
+	);
+
+	const seoTitle = $derived.by<string>( (): string => {
+		if ( currentFilters.onlyOnSale ) {
+			return 'Ofertas Glow en Moda y Calzado | GlowByAri';
+		}
+		if ( currentFilters.categorySlug ) {
+			const formattedCat: string = currentFilters.categorySlug
+				.replace( /-/g, ' ' )
+				.replace( /\b\w/g, ( l: string ): string => l.toUpperCase() );
+			return `Catálogo de ${ formattedCat } | GlowByAri`;
+		}
+		if ( currentFilters.genders.length === 1 ) {
+			const genderLabel: Record<Gender, string> = {
+				HOMBRE : 'Hombre',
+				MUJER  : 'Mujer',
+				UNISEX : 'Unisex',
+			};
+			return `Colección ${ genderLabel[ currentFilters.genders[ 0 ] ] } | GlowByAri`;
+		}
+		return 'Catálogo Completo de Moda, Calzado & Accesorios | GlowByAri';
+	});
+
+	const seoDescription = $derived.by<string>( (): string => {
+		if ( currentFilters.onlyOnSale ) {
+			return 'Aprovecha descuentos especiales en ropa, calzado y accesorios seleccionados en la sección de Ofertas Glow de GlowByAri.';
+		}
+		return 'Explora el catálogo completo de moda, calzado y accesorios de GlowByAri. Filtra por categoría, género, talla, color, marca y precio.';
+	});
+
+	const catalogJsonLd = $derived.by<JsonLdNode[]>( (): JsonLdNode[] => {
+		const schemas: JsonLdNode[] = [
+			buildBreadcrumbSchema( [
+				{ name: 'Inicio',   path: '/' },
+				{ name: 'Catálogo', path: '/catalogo' },
+			] ),
+		];
+
+		const products = catalogQuery.data?.products ?? [];
+		if ( products.length > 0 && !hasUrlParams ) {
+			schemas.push( buildItemListSchema( products.slice( 0, 20 ), 'Catálogo GlowByAri' ) );
+		}
+
+		return schemas;
+	});
 </script>
 
-<svelte:head>
-	<title>Catálogo Completo — Fashion Glow</title>
-	<meta
-		name="description"
-		content="Explora el catálogo de moda, calzado y accesorios de Fashion Glow. Filtra por categoría, género, talla, color, precio y atributos inteligentes."
-	/>
-</svelte:head>
+<SeoHead
+	title={ seoTitle }
+	description={ seoDescription }
+	canonicalPath="/catalogo"
+	noindex={ hasUrlParams }
+	nofollow={ false }
+	ogType="website"
+	jsonLd={ catalogJsonLd }
+/>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 	<!-- Page Header & Search Bar -->
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-col gap-1">
-			<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-rose-500/10 text-rose-500 text-xs font-semibold">
-				<Sparkles class="w-3.5 h-3.5" />
-				<span>Catálogo Fashion Glow</span>
+			<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-rose-500/10 border border-rose-400/25 text-rose-500 text-xs font-semibold glow-rose">
+				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
+				<span>Catálogo GlowByAri</span>
 			</div>
-			<h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
+
+            <h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
 				Todas las Colecciones
 			</h1>
 		</div>
@@ -93,14 +172,16 @@
 		<div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
 			<!-- Mobile filter toggle button -->
 			<button
-				type="button"
-				onclick={ () => ( isDrawerOpen = true ) }
-				class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-subtle border border-border hover:border-rose-400 text-xs font-semibold text-primary transition-all cursor-pointer shadow-xs active:scale-95"
+				type    = "button"
+				onclick = { () => ( isDrawerOpen = true ) }
+				class   = "lg:hidden glow-interactive glow-pill-soft-hover inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-subtle border border-border text-xs font-semibold text-primary cursor-pointer shadow-xs"
 			>
 				<SlidersHorizontal class="w-4 h-4 text-rose-500" />
-				<span>Filtros</span>
-				{#if ( activeCount > 0 )}
-					<span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center">
+
+                <span>Filtros</span>
+
+                {#if ( activeCount > 0 )}
+					<span class="glow-pill-active w-4 h-4 rounded-full text-[10px] flex items-center justify-center">
 						{ activeCount }
 					</span>
 				{/if}
@@ -144,6 +225,12 @@
 					<Sparkles class="w-3.5 h-3.5 text-rose-500" />
 					<span>Explorando todas las colecciones</span>
 				</span>
+
+                <!-- <SearchBar
+                    value       = { currentFilters.query }
+                    onSearch    = { ( q ) => updateFilters({ query: q, page: 1 }) }
+                    class       = "max-w-2xl"
+                /> -->
 			{/if}
 		</div>
 
@@ -154,7 +241,7 @@
 					type    = "button"
 					onclick = { resetAllFilters }
 					title   = "Limpiar todos los filtros"
-					class   = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 text-xs font-semibold transition-all cursor-pointer active:scale-95 shadow-xs select-none"
+					class   = "glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-500 border border-rose-400/35 text-xs font-semibold cursor-pointer shadow-xs select-none"
 				>
 					<span class="font-mono font-bold">({ catalogQuery.data?.totalCount ?? 0 })</span>
 
@@ -218,7 +305,7 @@
 			<!-- Products Grid (cards only) -->
 			<ProductGrid
 				products    = { catalogQuery.data?.products ?? [] }
-				isLoading   = { catalogQuery.isPending }
+				isLoading   = { catalogQuery.isPending || catalogQuery.isPlaceholderData || Boolean( navigating.to ) }
 				onReset     = { resetAllFilters }
 			/>
 
@@ -260,7 +347,7 @@
 	isOpen      = { isDrawerOpen }
 	filters     = { currentFilters }
 	totalCount  = { catalogQuery.data?.totalCount ?? 0 }
-	isLoading   = { catalogQuery.isPending }
+	isLoading   = { catalogQuery.isPending || catalogQuery.isPlaceholderData || Boolean( navigating.to ) }
 	onchange    = { updateFilters }
 	onReset     = { resetAllFilters }
 	onClose     = { () => ( isDrawerOpen = false ) }

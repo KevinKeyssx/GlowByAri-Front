@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import type { PageData } from './$types';
 	import { Sparkles, Truck, ChevronRight } from '@lucide/svelte';
 	import {
 		createProductQuery,
@@ -10,6 +11,14 @@
 		type ProductVariant,
 		type VariantImageResponse,
 	}                           from '$lib/types';
+	import { seoConfig }        from '$lib/config/seo';
+	import {
+		buildBreadcrumbSchema,
+		buildProductSchema,
+		getProductPrimarySeoImage,
+		type BreadcrumbItem,
+		type JsonLdNode,
+	}                           from '$lib/utils/seo';
 	import {
 		groupByColorFamily,
 		getProductFallbackImages,
@@ -19,6 +28,7 @@
 		getVariantEffectivePrice,
 		getVariantOriginalPrice,
 	}                           from '$lib/utils/price';
+	import SeoHead              from '$lib/components/seo/SeoHead.svelte';
 	import ProductGallery       from '$lib/components/product/ProductGallery.svelte';
 	import ProductPrice         from '$lib/components/product/ProductPrice.svelte';
 	import ProductColorPicker   from '$lib/components/product/ProductColorPicker.svelte';
@@ -29,26 +39,35 @@
 	import FavoriteButton       from '$lib/components/ui/FavoriteButton.svelte';
 	import TelegramButton       from '$lib/components/ui/TelegramButton.svelte';
 
+	interface Props {
+		data : PageData;
+	}
+
+	let { data }: Props = $props();
+
 	const slug          = $derived<string>( page.params.slug! );
-	const productQuery  = createProductQuery( () => slug );
-	const product       = $derived( productQuery.data );
+	const productQuery  = createProductQuery(
+		() => slug,
+		() => ( data.product?.slug === slug ? data.product : undefined ),
+	);
+	const product       = $derived( productQuery.data ?? ( data.product?.slug === slug ? data.product : null ) );
 	const catalogQuery  = createCatalogQuery( () => DEFAULT_FILTERS );
 
 	// Color groups
 	const colorGroups = $derived<ColorGroup[]>(
-		product ? groupByColorFamily( product.variants ) : []
+		product ? groupByColorFamily( product.variants, product.slug ) : []
 	);
 
-	// Active selected color family
-	let selectedColorFamily = $state<string | null>( null );
+	// Active selected color ID
+	let selectedColorId = $state<string | null>( null );
 
 	// Active selected size
 	let selectedSize = $state<string | null>( null );
 
 	// Auto-select first color when product loads
 	$effect( () => {
-		if ( colorGroups.length > 0 && ( !selectedColorFamily || !colorGroups.some( ( g: ColorGroup ): boolean => g.colorFamily === selectedColorFamily ) ) ) {
-			selectedColorFamily = colorGroups[ 0 ].colorFamily;
+		if ( colorGroups.length > 0 && ( !selectedColorId || !colorGroups.some( ( g: ColorGroup ): boolean => g.colorId === selectedColorId ) ) ) {
+			selectedColorId = colorGroups[ 0 ].colorId;
 		}
 	});
 
@@ -56,7 +75,7 @@
 	const activeVariants = $derived<ProductVariant[]>(
 		product
 			? product.variants.filter( ( v: ProductVariant ): boolean =>
-				selectedColorFamily ? v.colorFamily === selectedColorFamily : true,
+				selectedColorId ? v.color.id === selectedColorId : true,
 			)
 			: []
 	);
@@ -64,28 +83,28 @@
 	// Auto-select first available size when color/variants change
 	$effect( () => {
 		if ( activeVariants.length > 0 ) {
-			const hasCurrent: boolean = activeVariants.some( ( v: ProductVariant ): boolean => v.size === selectedSize && v.stock > 0 );
+			const hasCurrent: boolean = activeVariants.some( ( v: ProductVariant ): boolean => v.size.name === selectedSize && v.stock > 0 );
 
             if ( !hasCurrent ) {
 				const firstInStock: ProductVariant | undefined = activeVariants.find( ( v: ProductVariant ): boolean => v.stock > 0 );
-				selectedSize = firstInStock?.size ?? activeVariants[ 0 ].size;
+				selectedSize = firstInStock?.size.name ?? activeVariants[ 0 ].size.name;
 			}
 		}
 	});
 
 	// Active variant selected (size + color)
 	const selectedVariant = $derived<ProductVariant | undefined>(
-		activeVariants.find( ( v: ProductVariant ): boolean => v.size === selectedSize )
+		activeVariants.find( ( v: ProductVariant ): boolean => v.size.name === selectedSize )
 	);
 
 
     const selectedColorGroup = $derived<ColorGroup | undefined>(
-		colorGroups.find( ( g: ColorGroup ): boolean => g.colorFamily === ( selectedColorFamily ?? colorGroups[ 0 ]?.colorFamily ) )
+		colorGroups.find( ( g: ColorGroup ): boolean => g.colorId === ( selectedColorId ?? colorGroups[ 0 ]?.colorId ) )
 	);
 
 
     const selectedColorName = $derived<string | null>(
-		selectedColorGroup?.colorName ?? selectedColorFamily
+		selectedColorGroup?.colorName ?? null
 	);
 
 	// Galería para el color seleccionado (con fallback a la primera galería disponible del producto)
@@ -95,7 +114,7 @@
 		}
 
 		if ( product ) {
-			return getProductFallbackImages( product.variants );
+			return getProductFallbackImages( product.variants, product.slug );
 		}
 
 		return [];
@@ -118,20 +137,91 @@
 
         return product.basePrice;
 	});
+
+	const totalProductStock = $derived<number>(
+		product && product.variants.length > 0
+			? product.variants.reduce( ( sum: number, v: ProductVariant ): number => sum + Math.max( 0, Number( v.stock ) || 0 ), 0 )
+			: 1
+	);
+
+	const productSeoTitle = $derived<string>(
+		product
+			? `${ product.name }${ product.brand?.name ? ` - ${ product.brand.name }` : '' } | ${ seoConfig.siteName }`
+			: `Producto no disponible | ${ seoConfig.siteName }`
+	);
+
+	const productSeoDescription = $derived<string>(
+		product
+			? ( product.description?.trim() || `Compra ${ product.name } en ${ seoConfig.siteName }. Consulta tallas, colores y disponibilidad.` )
+			: 'El producto solicitado no está disponible actualmente en GlowByAri.'
+	);
+
+	const productBreadcrumbs = $derived.by<BreadcrumbItem[]>( (): BreadcrumbItem[] => {
+		const items: BreadcrumbItem[] = [
+			{ name: 'Inicio',   path: '/' },
+			{ name: 'Catálogo', path: '/catalogo' },
+		];
+
+		if ( product?.category ) {
+			items.push({
+				name : product.category.name,
+				path : `/catalogo?cat=${ product.category.slug }`,
+			});
+		}
+
+		if ( product ) {
+			items.push({
+				name : product.name,
+				path : `/producto/${ product.slug }`,
+			});
+		}
+
+		return items;
+	});
+
+	const productJsonLd = $derived<JsonLdNode[] | undefined>(
+		product
+			? [
+				buildProductSchema( product ),
+				buildBreadcrumbSchema( productBreadcrumbs ),
+			]
+			: undefined
+	);
 </script>
 
-<svelte:head>
-	{#if ( product )}
-		<title>{ product.name } | Fashion Glow</title>
-		<meta name="description" content={ product.description } />
-	{:else}
-		<title>Cargando producto | Fashion Glow</title>
-	{/if}
-</svelte:head>
+{#if ( product )}
+	<SeoHead
+		title={ productSeoTitle }
+		description={ productSeoDescription }
+		canonicalPath="/producto/{ product.slug }"
+		ogType="product"
+		image={ getProductPrimarySeoImage( product ) }
+		imageAlt="{ product.name } — { seoConfig.siteName }"
+		productPrice={ effectivePrice }
+		productCurrency={ seoConfig.defaultCurrency }
+		productAvailability={ totalProductStock > 0 ? 'instock' : 'oos' }
+		jsonLd={ productJsonLd }
+	/>
+{:else if ( productQuery.isPending )}
+	<SeoHead
+		title="Cargando producto | { seoConfig.siteName }"
+		description={ seoConfig.defaultDescription }
+		canonicalPath="/producto/{ slug }"
+		noindex={ true }
+	/>
+{:else}
+	<SeoHead
+		title="Producto no encontrado | { seoConfig.siteName }"
+		description="El producto que buscas ya no está disponible en GlowByAri."
+		canonicalPath="/producto/{ slug }"
+		noindex={ true }
+		nofollow={ true }
+	/>
+{/if}
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
 	<!-- Breadcrumbs -->
-	<nav class="flex items-center gap-2 text-xs text-muted-text">
+	<nav aria-label="Ruta de navegación" class="flex items-center gap-2 text-xs text-muted-text">
 		<a href="/" class="hover:text-primary transition-colors">Inicio</a>
 
 		<ChevronRight class="w-3.5 h-3.5" />
@@ -172,13 +262,13 @@
 		</div>
 	{:else if ( productQuery.isError || !product )}
 		<div class="py-20 text-center space-y-4">
-			<h2 class="text-2xl font-bold font-display text-primary">Producto no encontrado</h2>
+			<h1 class="text-2xl font-bold font-display text-primary">Producto no encontrado</h1>
 			<p class="text-muted-text text-sm max-w-md mx-auto">
 				El producto que buscas ya no está disponible o el enlace no es válido.
 			</p>
 			<a
 				href="/catalogo"
-				class="inline-block px-6 py-3 rounded-full bg-rose-500 text-white font-medium text-xs shadow-md glow-rose"
+				class="glow-interactive glow-shimmer glow-pill-active inline-block px-6 py-3 rounded-full font-medium text-xs"
 			>
 				Volver al catálogo
 			</a>
@@ -189,7 +279,7 @@
 			<div class="w-full">
 				<ProductGallery
 					images={ galleryImages }
-					colorFamily={ selectedColorFamily }
+					colorFamily={ selectedColorId }
 					productName={ product.name }
 				/>
 			</div>
@@ -208,8 +298,8 @@
 								{ product.gender }
 							</span>
 							{#if ( product.isFeatured )}
-								<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500 text-white glow-rose flex items-center gap-1">
-									<Sparkles class="w-2.5 h-2.5" />
+								<span class="glow-pill-active px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1">
+									<Sparkles class="w-2.5 h-2.5 glow-sparkle" />
 									Glow
 								</span>
 							{/if}
@@ -239,8 +329,8 @@
 				{#if ( colorGroups.length > 0 )}
 					<ProductColorPicker
 						{ colorGroups }
-						selected={ selectedColorFamily ?? colorGroups[ 0 ].colorFamily }
-						onSelect={ ( fam ) => ( selectedColorFamily = fam ) }
+						selected={ selectedColorId ?? colorGroups[ 0 ].colorId }
+						onSelect={ ( colorId ) => ( selectedColorId = colorId ) }
 					/>
 				{/if}
 
@@ -274,24 +364,30 @@
 				</div>
 
 				<!-- Guarantees Pills -->
-				<div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-subtle border border-border text-center text-[11px] text-secondary">
+				<div class="glow-card grid grid-cols-3 gap-3 p-4 rounded-2xl bg-subtle border border-border text-center text-[11px] text-secondary">
 					<div class="flex flex-col items-center gap-1">
-						<svg
-							viewBox="0 0 24 24"
-							fill="currentColor"
-							class="w-4 h-4 text-sky-500"
-							aria-hidden="true"
-						>
-							<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-						</svg>
+						<div class="glow-icon-box w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center">
+							<svg
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								class="w-4 h-4 text-sky-500"
+								aria-hidden="true"
+							>
+								<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+							</svg>
+						</div>
 						<span>Atención Telegram</span>
 					</div>
 					<div class="flex flex-col items-center gap-1">
-						<Truck class="w-4 h-4 text-rose-500" />
-						<span>Envíos a todo Chile</span>
+						<div class="glow-icon-box w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-400/25 flex items-center justify-center">
+							<Truck class="w-4 h-4 text-rose-500" />
+						</div>
+						<span>{ seoConfig.location.shippingLabel }</span>
 					</div>
 					<div class="flex flex-col items-center gap-1">
-						<Sparkles class="w-4 h-4 text-gold-500" />
+						<div class="glow-icon-box w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-400/25 flex items-center justify-center">
+							<Sparkles class="w-4 h-4 text-gold-500 glow-sparkle" />
+						</div>
 						<span>Prendas Exclusivas</span>
 					</div>
 				</div>
@@ -302,11 +398,11 @@
 		</div>
 
 		<!-- Related Products -->
-		{#if ( catalogQuery.data && product.category )}
+		{#if ( product.category && ( catalogQuery.data?.products || data.relatedProducts.length > 0 ) )}
 			<RelatedProducts
 				currentProductId={ product.id }
 				categorySlug={ product.category.slug }
-				allProducts={ catalogQuery.data.products }
+				allProducts={ catalogQuery.data?.products ?? data.relatedProducts }
 			/>
 		{/if}
 	{/if}
