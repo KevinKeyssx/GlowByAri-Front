@@ -26,7 +26,8 @@ export const proxyToBackend = async ({
 
 	try {
 		const headers: Record<string, string> = {
-			'Content-Type'	: 'application/json',
+			'Content-Type' : 'application/json',
+			'x-secret'     : serverEnv.X_SECRET,
 		};
 
 		const res = await fetch( targetUrl, {
