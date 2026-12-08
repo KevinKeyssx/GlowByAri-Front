@@ -1,6 +1,8 @@
+import { clientEnv } from '$lib/config/client-env';
 import type { ProductVariant, VariantImageResponse } from '$lib/types';
 
 export interface ColorGroup {
+	colorId      : string;
 	colorFamily  : string;
 	colorName    : string;
 	colorHex     : string;
@@ -10,26 +12,71 @@ export interface ColorGroup {
 	totalStock   : number;
 }
 
+export const resolveProductImageUrl = (
+	rawUrl?      : string | null,
+	productSlug? : string | null
+): string => {
+	if ( !rawUrl ) {
+		return '';
+	}
+
+	const trimmedUrl: string = rawUrl.trim();
+	if ( !trimmedUrl ) {
+		return '';
+	}
+
+	if (
+		trimmedUrl.startsWith( 'http://' )
+		|| trimmedUrl.startsWith( 'https://' )
+		|| trimmedUrl.startsWith( 'blob:' )
+		|| trimmedUrl.startsWith( 'data:' )
+		|| trimmedUrl.startsWith( '/' )
+	) {
+		return trimmedUrl;
+	}
+
+	const cleanBase: string = clientEnv.PUBLIC_CLOUDINARY_BASE_URL.replace( /\/+$/, '' );
+	const cleanFile: string = trimmedUrl.replace( /^\/+/, '' );
+
+	if ( productSlug && productSlug.trim().length > 0 ) {
+		const cleanSlug: string = productSlug.trim().replace( /^\/+|\/+$/g, '' );
+		return `${ cleanBase }/products/${ cleanSlug }/${ cleanFile }`;
+	}
+
+	return `${ cleanBase }/${ cleanFile }`;
+};
+
+const withResolvedImage = (
+	img          : VariantImageResponse,
+	productSlug? : string
+): VariantImageResponse => ({
+	...img,
+	url : resolveProductImageUrl( img.url, productSlug ),
+});
+
 const mergeUniqueImages = (
-	current : VariantImageResponse[],
-	incoming : VariantImageResponse[]
+	current      : VariantImageResponse[],
+	incoming     : VariantImageResponse[],
+	productSlug? : string
 ): VariantImageResponse[] => {
 	const map: Map<string, VariantImageResponse> = new Map();
 
 	for ( const img of current ) {
 		if ( img?.url ) {
-			map.set( img.id || img.url, img );
+			const resolved = withResolvedImage( img, productSlug );
+			map.set( resolved.id || resolved.url, resolved );
 		}
 	}
 
 	for ( const img of incoming ) {
 		if ( !img?.url ) continue;
 
-		const key: string = img.id || img.url;
+		const resolved = withResolvedImage( img, productSlug );
+		const key: string = resolved.id || resolved.url;
 		const existing: VariantImageResponse | undefined = map.get( key );
 
-		if ( !existing || ( !existing.isPrimary && img.isPrimary ) ) {
-			map.set( key, img );
+		if ( !existing || ( !existing.isPrimary && resolved.isPrimary ) ) {
+			map.set( key, resolved );
 		}
 	}
 
@@ -39,23 +86,25 @@ const mergeUniqueImages = (
 };
 
 export const getVariantPrimaryImage = (
-	variant : ProductVariant | null | undefined
+	variant      : ProductVariant | null | undefined,
+	productSlug? : string
 ): VariantImageResponse | null => {
 	if ( !variant ) return null;
 
 	if ( variant.primaryImage?.url ) {
-		return variant.primaryImage;
+		return withResolvedImage( variant.primaryImage, productSlug );
 	}
 
 	const firstImg: VariantImageResponse | undefined = variant.images?.find(
 		( img: VariantImageResponse ): boolean => Boolean( img?.url )
 	);
 
-	return firstImg ?? null;
+	return firstImg ? withResolvedImage( firstImg, productSlug ) : null;
 };
 
 export const getProductFallbackImages = (
-	variants : ProductVariant[] | undefined
+	variants     : ProductVariant[] | undefined,
+	productSlug? : string
 ): VariantImageResponse[] => {
 	if ( !variants || variants.length === 0 ) {
 		return [];
@@ -63,23 +112,27 @@ export const getProductFallbackImages = (
 
 	for ( const variant of variants ) {
 		if ( variant.images && variant.images.length > 0 ) {
-			return [ ...variant.images ].sort(
-				( a: VariantImageResponse, b: VariantImageResponse ): number => a.position - b.position
-			);
+			return [ ...variant.images ]
+				.sort( ( a: VariantImageResponse, b: VariantImageResponse ): number => a.position - b.position )
+				.map( ( img: VariantImageResponse ): VariantImageResponse => withResolvedImage( img, productSlug ) );
 		}
 		if ( variant.primaryImage?.url ) {
-			return [ variant.primaryImage ];
+			return [ withResolvedImage( variant.primaryImage, productSlug ) ];
 		}
 	}
 
 	return [];
 };
 
-export const groupByColorFamily = ( variants: ProductVariant[] ): ColorGroup[] => {
+export const groupByColorFamily = (
+	variants     : ProductVariant[],
+	productSlug? : string
+): ColorGroup[] => {
 	const map: Map<string, ColorGroup> = new Map();
 
 	for ( const variant of variants ) {
-		const key: string = variant.colorFamily;
+		const colorObj       = variant.color;
+		const key: string    = colorObj?.id || colorObj?.colorFamily || 'default';
 		const variantImages: VariantImageResponse[] = variant.images && variant.images.length > 0
 			? variant.images
 			: ( variant.primaryImage ? [ variant.primaryImage ] : [] );
@@ -87,19 +140,20 @@ export const groupByColorFamily = ( variants: ProductVariant[] ): ColorGroup[] =
 		let group: ColorGroup | undefined = map.get( key );
 		if ( !group ) {
 			group = {
-				colorFamily  : variant.colorFamily,
-				colorName    : variant.colorName,
-				colorHex     : variant.colorHex,
+				colorId      : colorObj?.id ?? key,
+				colorFamily  : colorObj?.colorFamily ?? 'NEGRO',
+				colorName    : colorObj?.name ?? 'Único',
+				colorHex     : colorObj?.hex ?? '#111111',
 				variants     : [],
-				primaryImage : getVariantPrimaryImage( variant ),
-				images       : mergeUniqueImages( [], variantImages ),
+				primaryImage : getVariantPrimaryImage( variant, productSlug ),
+				images       : mergeUniqueImages( [], variantImages, productSlug ),
 				totalStock   : 0,
 			};
 			map.set( key, group );
 		} else {
-			group.images = mergeUniqueImages( group.images, variantImages );
+			group.images = mergeUniqueImages( group.images, variantImages, productSlug );
 			if ( !group.primaryImage ) {
-				group.primaryImage = getVariantPrimaryImage( variant );
+				group.primaryImage = getVariantPrimaryImage( variant, productSlug );
 			}
 		}
 
@@ -109,7 +163,7 @@ export const groupByColorFamily = ( variants: ProductVariant[] ): ColorGroup[] =
 
 	const groups: ColorGroup[] = Array.from( map.values() );
 	for ( const g of groups ) {
-		g.variants.sort( ( a: ProductVariant, b: ProductVariant ): number => a.sizeOrder - b.sizeOrder );
+		g.variants.sort( ( a: ProductVariant, b: ProductVariant ): number => a.size.sortOrder - b.size.sortOrder );
 		if ( !g.primaryImage && g.images.length > 0 ) {
 			g.primaryImage = g.images.find( ( img: VariantImageResponse ): boolean => img.isPrimary ) ?? g.images[ 0 ];
 		}
