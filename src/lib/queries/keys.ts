@@ -19,7 +19,7 @@ export const queryKeys = {
 	variants : {
 		all    : [ 'variants' ] as const,
 		colors : () => [ 'variants', 'colors' ] as const,
-		sizes  : () => [ 'variants', 'sizes' ] as const,
+		sizes  : ( subcategorySlug?: string | null ) => [ 'variants', 'sizes', subcategorySlug ?? null ] as const,
 	},
 	attributes : {
 		all  : [ 'attributes' ] as const,
