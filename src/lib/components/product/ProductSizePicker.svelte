@@ -22,14 +22,14 @@
 		class : className = '',
 	}: Props = $props();
 
-	// Sorted by sizeOrder
+	// Sorted by size.sortOrder
 	const sortedVariants = $derived<ProductVariant[]>(
-		[ ...variants ].sort( ( a: ProductVariant, b: ProductVariant ): number => a.sizeOrder - b.sizeOrder )
+		[ ...variants ].sort( ( a: ProductVariant, b: ProductVariant ): number => a.size.sortOrder - b.size.sortOrder )
 	);
 
 
     const selectedVariant = $derived<ProductVariant | undefined>(
-		sortedVariants.find( ( v: ProductVariant ): boolean => v.size === selected )
+		sortedVariants.find( ( v: ProductVariant ): boolean => v.size.name === selected )
 	);
 </script>
 
@@ -49,7 +49,7 @@
 	<!-- Size Chips -->
 	<div class="flex flex-wrap gap-2">
 		{#each sortedVariants as v ( v.id )}
-			{@const isSelected = selected === v.size}
+			{@const isSelected = selected === v.size.name}
 			{@const isAvailable = v.stock > 0}
 			{@const tooltipText = !isAvailable ? 'Sin stock' : ( v.stock <= 5 ? ( v.stock === 1 ? '¡Última unidad!' : `¡Solo quedan ${ v.stock } disponibles!` ) : 'Disponible' )}
 
@@ -57,10 +57,10 @@
 				<button
 					type        = "button"
 					disabled    = { !isAvailable }
-					onclick     = { () => onSelect( v.size ) }
-					class       = "min-w-12 h-11 px-3.5 rounded-2xl border text-sm font-mono transition-all duration-150 flex items-center justify-center cursor-pointer select-none { !isAvailable ? 'opacity-40 line-through border-border bg-elevated/40 cursor-not-allowed text-muted-text' : isSelected ? 'bg-rose-500 border-rose-500 text-white font-bold shadow-md shadow-rose-500/25 glow-rose scale-102' : 'bg-subtle border-border text-primary hover:border-rose-400 hover:text-rose-500' }"
+					onclick     = { () => onSelect( v.size.name ) }
+					class       = "min-w-12 h-11 px-3.5 rounded-2xl border text-sm font-mono flex items-center justify-center select-none { !isAvailable ? 'opacity-40 line-through border-border bg-elevated/40 cursor-not-allowed text-muted-text' : isSelected ? 'glow-interactive glow-pill-active font-bold border-transparent scale-102 cursor-pointer' : 'glow-interactive glow-pill-soft-hover bg-subtle border-border text-primary cursor-pointer' }"
 				>
-					{ v.size }
+					{ v.size.name }
 				</button>
 			</Tooltip>
 		{/each}
