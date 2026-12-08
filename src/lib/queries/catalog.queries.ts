@@ -1,5 +1,9 @@
 import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-import type { CatalogFilters } from '$lib/types';
+import type {
+	CatalogFilters,
+	PaginatedProductsResponse,
+	ProductWithRelations,
+} from '$lib/types';
 import {
 	getProducts,
 	getProductBySlug,
@@ -9,31 +13,45 @@ import {
 import { queryKeys } from './keys';
 import { STALE_TIME_MS } from '$lib/config/constants';
 
-export const createCatalogQuery = ( getFilters: () => CatalogFilters ) =>
+export const createCatalogQuery = (
+	getFilters: () => CatalogFilters,
+	getInitialData?: () => PaginatedProductsResponse | undefined,
+) =>
 	createQuery( () => ({
 		queryKey        : queryKeys.catalog.list( getFilters() ),
 		queryFn         : () => getProducts( getFilters() ),
+		initialData     : getInitialData?.(),
 		staleTime       : STALE_TIME_MS,
 		placeholderData : keepPreviousData,
 	}) );
 
-export const createProductQuery = ( getSlug: () => string ) =>
+export const createProductQuery = (
+	getSlug: () => string,
+	getInitialData?: () => ProductWithRelations | undefined,
+) =>
 	createQuery( () => ({
-		queryKey  : queryKeys.catalog.detail( getSlug() ),
-		queryFn   : () => getProductBySlug( getSlug() ),
-		staleTime : STALE_TIME_MS,
+		queryKey    : queryKeys.catalog.detail( getSlug() ),
+		queryFn     : () => getProductBySlug( getSlug() ),
+		initialData : getInitialData?.(),
+		staleTime   : STALE_TIME_MS,
 	}) );
 
-export const createFeaturedQuery = () =>
+export const createFeaturedQuery = (
+	getInitialData?: () => ProductWithRelations[] | undefined,
+) =>
 	createQuery( () => ({
-		queryKey  : queryKeys.catalog.featured(),
-		queryFn   : getFeaturedProducts,
-		staleTime : STALE_TIME_MS * 2,
+		queryKey    : queryKeys.catalog.featured(),
+		queryFn     : getFeaturedProducts,
+		initialData : getInitialData?.(),
+		staleTime   : STALE_TIME_MS * 2,
 	}) );
 
-export const createOffersQuery = () =>
+export const createOffersQuery = (
+	getInitialData?: () => ProductWithRelations[] | undefined,
+) =>
 	createQuery( () => ({
-		queryKey  : queryKeys.catalog.offers(),
-		queryFn   : getOfferProducts,
-		staleTime : STALE_TIME_MS * 2,
+		queryKey    : queryKeys.catalog.offers(),
+		queryFn     : getOfferProducts,
+		initialData : getInitialData?.(),
+		staleTime   : STALE_TIME_MS * 2,
 	}) );
