@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { X, Sparkles } from '@lucide/svelte';
-	import type { CatalogFilters, Gender } from '$lib/types';
+	import {
+		COLOR_FAMILY_LABELS,
+		type CatalogFilters,
+		type ColorFamily,
+		type Gender,
+	} from '$lib/types';
 	import { countActiveFilters } from '$lib/utils/filters';
 
 	interface Props {
@@ -47,13 +52,13 @@
 
 		<!-- Search query chip -->
 		{#if ( filters.query )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/30">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/12 text-rose-500 border border-rose-400/35">
 				<span>"{ filters.query }"</span>
 				<button
 					type="button"
 					onclick={ onRemoveQuery }
 					aria-label="Quitar filtro de búsqueda"
-					class="p-0.5 hover:bg-rose-500/20 rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/20 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -62,13 +67,13 @@
 
 		<!-- Category chip -->
 		{#if ( filters.categorySlug )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Cat: { filters.categorySlug }</span>
 				<button
 					type="button"
 					onclick={ onRemoveCategory }
 					aria-label="Quitar categoría"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -77,13 +82,13 @@
 
 		<!-- Subcategory chip -->
 		{#if ( filters.subcategorySlug )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Subcat: { filters.subcategorySlug }</span>
 				<button
 					type="button"
 					onclick={ onRemoveSubcategory }
 					aria-label="Quitar subcategoría"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -92,13 +97,13 @@
 
 		<!-- Genders -->
 		{#each filters.genders as gen}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span class="capitalize">{ gen.toLowerCase() }</span>
 				<button
 					type="button"
 					onclick={ () => onRemoveGender?.( gen ) }
 					aria-label="Quitar filtro de género"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -107,13 +112,13 @@
 
 		<!-- Brands -->
 		{#each filters.brandSlugs as b}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span class="capitalize">{ b }</span>
 				<button
 					type="button"
 					onclick={ () => onRemoveBrand?.( b ) }
 					aria-label="Quitar marca"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -122,13 +127,13 @@
 
 		<!-- Colors -->
 		{#each filters.colorFamilies as c}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
-				<span class="capitalize">{ c }</span>
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+				<span class="capitalize">{ COLOR_FAMILY_LABELS[ c as ColorFamily ] ?? c.replace( /[_-]+/g, ' ' ).toLowerCase() }</span>
 				<button
 					type="button"
 					onclick={ () => onRemoveColor?.( c ) }
 					aria-label="Quitar color"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -137,13 +142,13 @@
 
 		<!-- Sizes -->
 		{#each filters.sizes as s}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 				<span>Talla { s }</span>
 				<button
 					type="button"
 					onclick={ () => onRemoveSize?.( s ) }
 					aria-label="Quitar talla"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -152,13 +157,13 @@
 
 		<!-- Price range -->
 		{#if ( filters.priceMin !== null || filters.priceMax !== null )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary font-mono">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary font-mono">
 				<span>${ filters.priceMin ?? 0 } - ${ filters.priceMax ?? '∞' }</span>
 				<button
 					type="button"
 					onclick={ onRemovePriceRange }
 					aria-label="Quitar rango de precio"
-					class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -168,13 +173,13 @@
 		<!-- Dynamic attributes -->
 		{#each Object.entries( filters.attributes ) as [ slug, vals ]}
 			{#each vals as val}
-				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
+				<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-elevated border border-border text-primary">
 					<span class="capitalize">{ slug }: { val }</span>
 					<button
 						type="button"
 						onclick={ () => onRemoveAttributeOption?.( slug, val ) }
 						aria-label="Quitar atributo"
-						class="p-0.5 hover:bg-border rounded-full cursor-pointer"
+						class="p-0.5 hover:bg-rose-500/15 hover:text-rose-500 rounded-full cursor-pointer transition-colors"
 					>
 						<X class="w-3 h-3" />
 					</button>
@@ -184,13 +189,13 @@
 
 		<!-- Only on sale -->
 		{#if ( filters.onlyOnSale )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gold-500/15 text-gold-600 dark:text-gold-400 border border-gold-500/30">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold-500/15 text-gold-600 dark:text-gold-400 border border-gold-500/35">
 				<span>Solo Ofertas</span>
 				<button
 					type="button"
 					onclick={ onRemoveOnlyOnSale }
 					aria-label="Quitar filtro de ofertas"
-					class="p-0.5 hover:bg-gold-500/20 rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-gold-500/20 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
@@ -199,13 +204,13 @@
 
 		<!-- Only in stock -->
 		{#if ( filters.onlyInStock )}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+			<span class="glow-interactive glow-pill-soft-hover inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/35">
 				<span>En Stock</span>
 				<button
 					type="button"
 					onclick={ onRemoveOnlyInStock }
 					aria-label="Quitar filtro de stock"
-					class="p-0.5 hover:bg-emerald-500/20 rounded-full cursor-pointer"
+					class="p-0.5 hover:bg-emerald-500/20 rounded-full cursor-pointer transition-colors"
 				>
 					<X class="w-3 h-3" />
 				</button>
