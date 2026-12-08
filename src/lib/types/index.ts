@@ -2,6 +2,8 @@ export type { Category, Subcategory } from './category';
 export type { Brand } from './brand';
 export type {
 	Gender,
+	ColorFamily,
+	ColorFamilyOption,
 	VariantImageResponse,
 	ProductImagePoolItem,
 	ProductImage,
@@ -15,6 +17,10 @@ export type {
 	ProductAttributeWithDetails,
 	VariantColorOption,
 	VariantSizeOption,
+} from './product';
+export {
+	COLOR_FAMILY_OPTIONS,
+	COLOR_FAMILY_LABELS,
 } from './product';
 export type {
 	AttributeDefinition,
