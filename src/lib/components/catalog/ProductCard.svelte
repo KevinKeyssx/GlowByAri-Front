@@ -40,25 +40,25 @@
 	}: Props = $props();
 
 	const colorGroups = $derived<ColorGroup[]>(
-		groupByColorFamily( product.variants || [] )
+		groupByColorFamily( product.variants || [], product.slug )
 	);
 
-	let activeColorFamily = $state<string | null>( null );
-	let selectedSize = $state<string | null>( null );
+	let activeColorId = $state<string | null>( null );
+	let selectedSize  = $state<string | null>( null );
 
 	$effect( () => {
 		const groups: ColorGroup[] = colorGroups;
 		if ( groups.length === 0 ) {
-			activeColorFamily = null;
+			activeColorId = null;
 			return;
 		}
-		if ( !activeColorFamily || !groups.some( ( g: ColorGroup ): boolean => g.colorFamily === activeColorFamily ) ) {
-			activeColorFamily = groups[ 0 ].colorFamily;
+		if ( !activeColorId || !groups.some( ( g: ColorGroup ): boolean => g.colorId === activeColorId ) ) {
+			activeColorId = groups[ 0 ].colorId;
 		}
 	});
 
 	const activeColorGroup = $derived<ColorGroup | undefined>(
-		colorGroups.find( ( g: ColorGroup ): boolean => g.colorFamily === activeColorFamily ) ?? colorGroups[ 0 ]
+		colorGroups.find( ( g: ColorGroup ): boolean => g.colorId === activeColorId ) ?? colorGroups[ 0 ]
 	);
 
 	const activeVariants = $derived<ProductVariant[]>(
@@ -68,41 +68,41 @@
 	);
 
 	const activeColorName = $derived<string>(
-		activeColorGroup?.colorName ?? activeColorFamily ?? 'Único'
+		activeColorGroup?.colorName ?? 'Único'
 	);
 
 	const hasSelectedSize = $derived<boolean>(
-		activeVariants.some( ( v: ProductVariant ): boolean => v.size === selectedSize )
+		activeVariants.some( ( v: ProductVariant ): boolean => v.size.name === selectedSize )
 	);
 
 	const resolvedVariant = $derived<ProductVariant | null>(
 		hasSelectedSize
-			? ( activeVariants.find( ( v: ProductVariant ): boolean => v.size === selectedSize ) ?? null )
+			? ( activeVariants.find( ( v: ProductVariant ): boolean => v.size.name === selectedSize ) ?? null )
 			: ( activeVariants.find( ( v: ProductVariant ): boolean => v.stock > 0 ) ?? activeVariants[ 0 ] ?? null )
 	);
 
 	const resolvedSize = $derived<string | null>(
-		resolvedVariant?.size ?? null
+		resolvedVariant?.size.name ?? null
 	);
 
 	const selectSize = ( size: string ): void => {
 		selectedSize = size;
 	};
 
-	const selectColor = ( colorFamily: string ): void => {
-		activeColorFamily = colorFamily;
+	const selectColor = ( colorId: string ): void => {
+		activeColorId = colorId;
 	};
 
 	// Imagen reactiva desde el nuevo contrato por variantes
 	const primaryImage = $derived.by<VariantImageResponse | null>( (): VariantImageResponse | null => {
-		const variantImg: VariantImageResponse | null = getVariantPrimaryImage( resolvedVariant );
+		const variantImg: VariantImageResponse | null = getVariantPrimaryImage( resolvedVariant, product.slug );
 		if ( variantImg ) return variantImg;
 
 		if ( activeColorGroup?.primaryImage ) {
 			return activeColorGroup.primaryImage;
 		}
 
-		const fallbackImages: VariantImageResponse[] = getProductFallbackImages( product.variants );
+		const fallbackImages: VariantImageResponse[] = getProductFallbackImages( product.variants, product.slug );
 		return fallbackImages[ 0 ] ?? null;
 	});
 
@@ -258,7 +258,7 @@
 </script>
 
 <article
-	class="group relative flex flex-col bg-subtle border border-border/80 hover:border-rose-400/50 rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 { className }"
+	class="glow-card group flex flex-col bg-subtle border border-border/80 rounded-3xl { className }"
 >
 	<!-- Card Image Section -->
 	<div class="relative aspect-3/4 w-full overflow-hidden bg-elevated block">
@@ -271,8 +271,11 @@
 			{#if ( primaryImage )}
 				<img
 					src={ primaryImage.url }
-					alt={ primaryImage.altText || product.name }
+					alt={ primaryImage.altText || `${ product.name }${ product.brand?.name ? ` de ${ product.brand.name }` : '' }` }
+					width="600"
+					height="800"
 					loading="lazy"
+					decoding="async"
 					class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
 				/>
 			{:else}
@@ -294,9 +297,11 @@
 
 			{#if ( product.isFeatured )}
 				<span
-					class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-rose-500 text-white shadow-md shadow-rose-500/30 glow-rose flex items-center gap-1"
+					class="glow-pill-active px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border text-white flex items-center gap-1"
 				>
-					<Sparkles class="w-2.5 h-2.5" />
+					<span class="glow-sparkle inline-flex items-center justify-center text-amber-200">
+						<Sparkles class="w-2.5 h-2.5" />
+					</span>
 					Glow
 				</span>
 			{/if}
@@ -344,15 +349,15 @@
 					class="flex items-center gap-2 px-3 { activeVariants.length > 5 ? 'justify-start' : 'justify-center' } min-w-full w-max"
 				>
 					{#each activeVariants as v ( v.id )}
-						{@const sizeTooltip = v.stock <= 0 ? `${ v.size } - Agotada` : ( v.stock <= 5 ? `${ v.size } - ¡Solo quedan ${ v.stock }!` : `${ v.size } - Disponible` )}
+						{@const sizeTooltip = v.stock <= 0 ? `${ v.size.name } - Agotada` : ( v.stock <= 5 ? `${ v.size.name } - ¡Solo quedan ${ v.stock }!` : `${ v.size.name } - Disponible` )}
 						<Tooltip text={ sizeTooltip }>
 							<button
 								type="button"
 								disabled={ v.stock <= 0 }
-								onclick={ () => selectSize( v.size ) }
-								class="w-7 h-7 min-w-7 rounded-full flex items-center justify-center text-[10px] font-bold font-mono shrink-0 select-none shadow-md backdrop-blur-sm transition-all duration-150 cursor-pointer { v.stock > 0 ? ( resolvedSize === v.size ? 'bg-rose-500 text-white ring-2 ring-white scale-110 shadow-rose-500/50' : 'bg-black/85 text-white hover:scale-110 hover:bg-black' ) : 'bg-black/35 text-white/30 line-through cursor-not-allowed' }"
+								onclick={ () => selectSize( v.size.name ) }
+								class="w-7 h-7 min-w-7 rounded-full flex items-center justify-center text-[10px] font-bold font-mono shrink-0 select-none shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer { v.stock > 0 ? ( resolvedSize === v.size.name ? 'glow-pill-active text-white ring-2 ring-amber-200/80 scale-110' : 'bg-black/85 text-white hover:scale-110 hover:bg-black hover:border hover:border-rose-400/50' ) : 'bg-black/35 text-white/30 line-through cursor-not-allowed' }"
 							>
-								{ v.size }
+								{ v.size.name }
 							</button>
 						</Tooltip>
 					{/each}
@@ -390,14 +395,14 @@
 				class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-2.5 px-2.5 -my-1.5 -mx-1.5"
 				style="scrollbar-width: none !important; scrollbar-color: transparent transparent !important; -ms-overflow-style: none !important;"
 			>
-				{#each colorGroups as group ( group.colorFamily )}
+				{#each colorGroups as group ( group.colorId )}
 					<Tooltip text={ group.colorName }>
 						<button
 							type="button"
-							onclick={ () => selectColor( group.colorFamily ) }
-							onmouseenter={ () => selectColor( group.colorFamily ) }
+							onclick={ () => selectColor( group.colorId ) }
+							onmouseenter={ () => selectColor( group.colorId ) }
 							aria-label={ group.colorName }
-							class="w-4 h-4 rounded-full border shrink-0 transition-all duration-150 cursor-pointer { activeColorFamily === group.colorFamily ? 'ring-2 ring-rose-400 ring-offset-2 ring-offset-subtle scale-110' : 'border-border/80 hover:scale-110' }"
+							class="w-4 h-4 rounded-full border shrink-0 transition-all duration-200 cursor-pointer { activeColorId === group.colorId ? 'ring-2 ring-rose-400 ring-offset-2 ring-offset-subtle scale-110 shadow-[0_0_10px_rgba(244,114,182,0.55)]' : 'border-border/80 hover:scale-110' }"
 							style="background-color: { group.colorHex };"
 						></button>
 					</Tooltip>
