@@ -35,23 +35,26 @@
 	></button>
 
 	<!-- Slide-in Drawer -->
-	<div class="fixed top-0 right-0 bottom-0 w-88 max-w-[90vw] bg-base border-l border-border z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+	<div class="glow-surface-panel fixed top-0 right-0 bottom-0 w-88 max-w-[90vw] bg-subtle border-l z-50 flex flex-col animate-in slide-in-from-right duration-200">
 		<!-- Header -->
 		<div class="p-4 border-b border-border flex items-center justify-between">
 			<div class="flex items-center gap-2">
 				<SlidersHorizontal class="w-4 h-4 text-rose-500" />
-				<h3 class="font-display font-bold text-base">
+				<h2 class="font-display font-bold text-gold-500">
 					Filtros de Búsqueda
-				</h3>
+				</h2>
 			</div>
 
 			<button
 				type="button"
 				onclick={ onClose }
 				aria-label="Cerrar filtros"
-				class="p-2 rounded-full hover:bg-elevated text-secondary hover:text-primary transition-colors cursor-pointer"
+				class="glow-interactive glow-pill-soft-hover group relative w-8 h-8 rounded-xl bg-elevated border border-border flex items-center justify-center text-secondary hover:text-rose-500 cursor-pointer"
 			>
-				<X class="w-5 h-5" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
+				<span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+					<X class="w-4 h-4" />
+				</span>
 			</button>
 		</div>
 
@@ -69,7 +72,7 @@
 			<button
 				type="button"
 				onclick={ onReset }
-				class="flex-1 py-3 text-xs font-semibold text-secondary hover:text-primary rounded-full border border-border hover:bg-elevated transition-colors cursor-pointer"
+				class="glow-interactive glow-pill-soft-hover flex-1 py-3 text-xs font-semibold text-secondary hover:text-primary rounded-full border border-border cursor-pointer"
 			>
 				Limpiar filtros
 			</button>
@@ -77,13 +80,14 @@
 			<button
 				type="button"
 				onclick={ onClose }
-				class="flex-2 py-3 px-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs shadow-md shadow-rose-500/25 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+				class="glow-interactive glow-pill-active group flex-2 py-3 px-4 rounded-full border text-white font-semibold text-xs cursor-pointer flex items-center justify-center gap-1.5"
 			>
+				<span aria-hidden="true" class="glow-shimmer"></span>
 				{#if ( isLoading )}
-					<Skeleton rounded="full" class="h-4 w-28 bg-white/30" />
+					<Skeleton rounded="full" class="relative z-10 h-4 w-28 bg-white/30" />
 				{:else}
-					<Sparkles class="w-3.5 h-3.5" />
-					<span>Ver { totalCount } productos</span>
+					<Sparkles class="relative z-10 w-3.5 h-3.5 text-amber-200" />
+					<span class="relative z-10">Ver { totalCount } productos</span>
 				{/if}
 			</button>
 		</div>
