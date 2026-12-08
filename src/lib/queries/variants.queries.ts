@@ -10,9 +10,13 @@ export const createColorsQuery = () =>
 		staleTime : STALE_TIME_MS * 4,
 	}) );
 
-export const createSizesQuery = () =>
-	createQuery( () => ({
-		queryKey  : queryKeys.variants.sizes(),
-		queryFn   : getVariantSizes,
-		staleTime : STALE_TIME_MS * 4,
-	}) );
+export const createSizesQuery = ( getSubcategorySlug?: () => string | null ) =>
+	createQuery( () => {
+		const subcategorySlug: string | null = getSubcategorySlug ? getSubcategorySlug() : null;
+
+		return {
+			queryKey  : queryKeys.variants.sizes( subcategorySlug ),
+			queryFn   : (): Promise<import('$lib/types').VariantSizeOption[]> => getVariantSizes( subcategorySlug ),
+			staleTime : STALE_TIME_MS * 4,
+		};
+	} );
