@@ -72,19 +72,22 @@
 				{@const Icon = cat.icon}
 				<a
 					href="/catalogo?cat={ cat.slug }"
-					class="group relative h-80 rounded-3xl overflow-hidden border border-border/80 hover:border-rose-400 bg-base transition-all duration-300 hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 block"
+					class="glow-card glow-interactive group relative h-80 rounded-3xl overflow-hidden border border-border/80 bg-base block"
 				>
 					<img
 						src={ cat.image }
-						alt={ cat.title }
+						alt="Categoría { cat.title }: { cat.desc }"
+						width="500"
+						height="625"
 						loading="lazy"
+						decoding="async"
 						class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
 					/>
 
 					<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
 
 					<div class="absolute inset-0 p-5 flex flex-col justify-between text-white">
-						<div class="self-end p-2.5 rounded-full bg-white/20 backdrop-blur-md">
+						<div class="glow-icon-box self-end p-2.5 rounded-full bg-white/20 backdrop-blur-md">
 							<Icon class="w-4 h-4 text-white" />
 						</div>
 

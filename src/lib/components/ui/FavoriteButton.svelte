@@ -50,9 +50,12 @@
 	onclick={ toggle }
 	aria-label={ isFavorited ? 'Eliminar de favoritos' : 'Agregar a favoritos' }
 	title={ isFavorited ? 'Eliminar de favoritos' : 'Agregar a favoritos' }
-	class="rounded-full border border-border/70 hover:border-rose-400 bg-base/85 backdrop-blur-md text-secondary hover:text-rose-500 hover:bg-base transition-all duration-200 cursor-pointer shadow-xs active:scale-90 flex items-center justify-center { sizeClasses[ size ] } { isFavorited ? 'border-rose-400/80 bg-rose-50/50 dark:bg-rose-950/20' : '' } { className }"
+	class="glow-interactive group rounded-full border backdrop-blur-md flex items-center justify-center cursor-pointer shadow-xs { sizeClasses[ size ] } { isFavorited ? 'border-rose-400/70 bg-rose-500/15 text-rose-500 shadow-[0_0_16px_rgba(244,114,182,0.35)]' : 'border-border/70 hover:border-rose-400 bg-base/85 text-secondary hover:text-rose-500 hover:bg-base hover:shadow-[0_0_14px_rgba(244,114,182,0.25)]' } { className }"
 >
-	<Heart
-		class="{ iconSizes[ size ] } transition-all duration-200 { isFavorited ? 'text-rose-500 fill-rose-500 scale-110' : 'hover:scale-105' }"
-	/>
+	<span aria-hidden="true" class="glow-shimmer"></span>
+	<span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+		<Heart
+			class="{ iconSizes[ size ] } transition-all duration-200 { isFavorited ? 'text-rose-500 fill-rose-500 scale-110' : '' }"
+		/>
+	</span>
 </button>

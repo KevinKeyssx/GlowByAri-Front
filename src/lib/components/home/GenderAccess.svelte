@@ -37,8 +37,8 @@
 <section class="py-16 bg-base { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex flex-col items-center text-center gap-2 mb-10">
-			<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 text-gold-500 text-xs font-semibold">
-				<Sparkles class="w-3.5 h-3.5" />
+			<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 text-gold-500 text-xs font-semibold">
+				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
 				<span>Acceso por Género</span>
 			</div>
 			<h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-primary">
@@ -53,12 +53,15 @@
 			{#each collections as item}
 				<a
 					href={ item.href }
-					class="group relative h-96 rounded-3xl overflow-hidden border border-border/80 hover:border-rose-400 transition-all duration-300 hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 block"
+					class="glow-card glow-interactive group relative h-96 rounded-3xl overflow-hidden border border-border/80 block"
 				>
 					<img
 						src={ item.image }
-						alt={ item.title }
+						alt="{ item.title }: { item.subtitle }"
+						width="700"
+						height="933"
 						loading="lazy"
+						decoding="async"
 						class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
 					/>
 
@@ -78,7 +81,7 @@
 						</p>
 
 						<div class="pt-2">
-							<span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold group-hover:bg-rose-500 transition-colors duration-200">
+							<span class="glow-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold group-hover:bg-gradient-to-r group-hover:from-rose-500 group-hover:to-gold-500 transition-all duration-300">
 								<span>Ver catálogo</span>
 								<ArrowRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
 							</span>

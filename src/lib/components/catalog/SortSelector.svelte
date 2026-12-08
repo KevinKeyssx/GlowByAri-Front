@@ -49,24 +49,25 @@
 		type="button"
 		onclick={ () => ( isOpen = !isOpen ) }
 		aria-expanded={ isOpen }
-		class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-subtle border border-border hover:border-rose-400 text-xs font-medium text-secondary hover:text-primary transition-all duration-200 cursor-pointer select-none active:scale-95 shadow-xs"
+		class="glow-interactive glow-pill-soft-hover group inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-subtle border border-border text-xs font-medium text-secondary hover:text-primary cursor-pointer select-none shadow-xs"
 	>
-		<ArrowUpDown class="w-3.5 h-3.5 text-rose-500" />
-		<span>{ activeLabel }</span>
-		<ChevronDown class="w-3.5 h-3.5 text-muted-text transition-transform duration-200 { isOpen ? 'rotate-180 text-rose-500' : '' }" />
+		<span aria-hidden="true" class="glow-shimmer"></span>
+		<ArrowUpDown class="relative z-10 w-3.5 h-3.5 text-rose-500" />
+		<span class="relative z-10">{ activeLabel }</span>
+		<ChevronDown class="relative z-10 w-3.5 h-3.5 text-muted-text transition-transform duration-200 { isOpen ? 'rotate-180 text-rose-500' : '' }" />
 	</button>
 
 	{#if ( isOpen )}
-		<div class="absolute right-0 mt-2 w-52 py-1.5 bg-base/95 backdrop-blur-md border border-border rounded-2xl shadow-xl shadow-black/10 z-30 animate-in fade-in slide-in-from-top-2 duration-150">
-			{#each options as opt}
+		<div class="glow-surface-panel absolute right-0 mt-2 w-52 py-1.5 px-1 bg-base/95 backdrop-blur-md border rounded-2xl z-30 animate-in fade-in slide-in-from-top-2 duration-150 space-y-0.5">
+			{#each options as opt ( opt.value )}
 				<button
 					type="button"
 					onclick={ () => select( opt.value ) }
-					class="w-full px-4 py-2 text-left text-xs flex items-center justify-between hover:bg-elevated transition-colors cursor-pointer { value === opt.value ? 'text-rose-500 font-semibold bg-rose-500/5' : 'text-secondary' }"
+					class="glow-interactive w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between border cursor-pointer { value === opt.value ? 'bg-linear-to-r from-rose-500/18 to-gold-500/12 border-rose-400/30 text-rose-500 dark:text-rose-400 font-semibold' : 'border-transparent text-secondary hover:bg-rose-500/10 hover:text-rose-500' }"
 				>
 					<span>{ opt.label }</span>
 					{#if ( value === opt.value )}
-						<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+						<span class="glow-dot-active w-1.5 h-1.5 rounded-full bg-rose-500"></span>
 					{/if}
 				</button>
 			{/each}

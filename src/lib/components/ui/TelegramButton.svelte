@@ -30,7 +30,7 @@
 
     const buildTelegramUrl = (): string => {
 		const username      = clientEnv.PUBLIC_TELEGRAM_USERNAME;
-		const origin        = typeof window !== 'undefined' ? window.location.origin : 'https://fashionglow.cl';
+		const origin        = typeof window !== 'undefined' ? window.location.origin : clientEnv.PUBLIC_SITE_URL;
 		const productUrl    = `${ origin }/producto/${ product.slug }`;
 
 		const effectivePrice = getEffectivePrice( product );
@@ -40,7 +40,7 @@
 		);
 
 		const lines: string[] = [
-			'✨ *¡Hola Fashion Glow!* Me encantó este producto y quisiera coordinar mi pedido: ✨',
+			'✨ *¡Hola GlowByAri!* Me encantó este producto y quisiera coordinar mi pedido: ✨',
 			'',
 			`👗 *Prenda:* ${ product.name }`,
 			selectedColor ? `🎨 *Color seleccionado:* ${ selectedColor }` : '',
@@ -94,47 +94,52 @@
 		onclick={ handleClick }
 		aria-label="Encargar por Telegram"
 		title="Encargar por Telegram"
-		class="rounded-full border border-sky-500/40 hover:border-sky-500 bg-base/85 backdrop-blur-md text-sky-500 hover:text-white hover:bg-sky-500 transition-all duration-200 cursor-pointer shadow-xs active:scale-90 flex items-center justify-center { iconButtonSizes[ size ] } { className }"
+		class="glow-interactive group rounded-full border border-sky-500/40 hover:border-sky-400 bg-base/85 backdrop-blur-md text-sky-500 hover:text-white hover:bg-sky-500 hover:shadow-[0_0_16px_rgba(14,165,233,0.45)] cursor-pointer shadow-xs flex items-center justify-center { iconButtonSizes[ size ] } { className }"
 	>
-		<svg
-			viewBox="0 0 24 24"
-			fill="currentColor"
-			class="{ iconSizes[ size ] } transition-transform duration-200 hover:scale-110"
-			aria-hidden="true"
-		>
-			<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-		</svg>
+		<span aria-hidden="true" class="glow-shimmer"></span>
+		<span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+			<svg
+				viewBox="0 0 24 24"
+				fill="currentColor"
+				class={ iconSizes[ size ] }
+				aria-hidden="true"
+			>
+				<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+			</svg>
+		</span>
 	</button>
 {:else if ( variant === 'pill' )}
 	<button
 		type="button"
 		onclick={ handleClick }
-		class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs shadow-md shadow-sky-500/25 transition-all duration-200 cursor-pointer active:scale-95 { className }"
+		class="glow-interactive group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-300/40 bg-linear-to-r from-sky-600 via-sky-500 to-cyan-500 text-white font-semibold text-xs shadow-[0_6px_18px_-2px_rgba(14,165,233,0.4)] hover:brightness-105 cursor-pointer { className }"
 	>
+		<span aria-hidden="true" class="glow-shimmer"></span>
 		<svg
 			viewBox="0 0 24 24"
 			fill="currentColor"
-			class={ iconSizes[ size ] }
+			class="relative z-10 { iconSizes[ size ] }"
 			aria-hidden="true"
 		>
 			<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
 		</svg>
-		<span>{ label }</span>
+		<span class="relative z-10">{ label }</span>
 	</button>
 {:else}
 	<button
 		type="button"
 		onclick={ handleClick }
-		class="w-full py-4 px-6 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-semibold text-sm shadow-lg shadow-sky-500/30 transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-98 { className }"
+		class="glow-interactive group w-full py-4 px-6 rounded-full border border-sky-300/40 bg-linear-to-r from-sky-600 via-sky-500 to-cyan-500 text-white font-semibold text-sm shadow-[0_8px_24px_-2px_rgba(14,165,233,0.42)] hover:brightness-105 flex items-center justify-center gap-2.5 cursor-pointer { className }"
 	>
+		<span aria-hidden="true" class="glow-shimmer"></span>
 		<svg
 			viewBox="0 0 24 24"
 			fill="currentColor"
-			class={ iconSizes[ size ] }
+			class="relative z-10 { iconSizes[ size ] }"
 			aria-hidden="true"
 		>
 			<path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.674c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
 		</svg>
-		<span>{ label }</span>
+		<span class="relative z-10">{ label }</span>
 	</button>
 {/if}

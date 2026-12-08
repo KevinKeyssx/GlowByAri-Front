@@ -37,7 +37,7 @@
 				{ title }
 			</span>
 			{#if ( activeCount > 0 )}
-				<span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+				<span class="glow-pill-active w-4 h-4 rounded-full border text-white text-[10px] font-bold flex items-center justify-center">
 					{ activeCount }
 				</span>
 			{/if}

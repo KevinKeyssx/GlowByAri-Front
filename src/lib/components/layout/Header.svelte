@@ -1,57 +1,83 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { Search, Menu, Sparkles, Heart } from '@lucide/svelte';
 
-    import { mainNavLinks }     from '$lib/config/navigation';
-	import { favoritesStore }   from '$lib/stores/favorites.svelte';
-	import Logo                 from './Logo.svelte';
-	import ThemeToggle          from './ThemeToggle.svelte';
-	import CurrencySelector     from './CurrencySelector.svelte';
-	import MobileMenu           from './MobileMenu.svelte';
+	import { mainNavLinks }   from '$lib/config/navigation';
+	import { seoConfig }      from '$lib/config/seo';
+	import { favoritesStore } from '$lib/stores/favorites.svelte';
+	import Logo               from './Logo.svelte';
+	import ThemeToggle        from './ThemeToggle.svelte';
+	import CurrencySelector   from './CurrencySelector.svelte';
+	import MobileMenu         from './MobileMenu.svelte';
 
 
-    let isMobileMenuOpen = $state( false );
+    let isMobileMenuOpen = $state<boolean>( false );
+
+
+    const isLinkActive = ( href: string ): boolean => {
+		if ( href === '/' ) {
+			return page.url.pathname === '/';
+		}
+
+        return page.url.pathname.startsWith( href );
+	};
 </script>
 
 <header class="sticky top-0 z-40 w-full bg-base/80 backdrop-blur-md border-b border-border/80 transition-colors">
 	<!-- Top announcement bar -->
-	<div class="bg-linear-to-r from-rose-500 via-rose-600 to-gold-500 text-white text-[11px] font-medium py-1 px-4 text-center tracking-wide flex items-center justify-center gap-1.5 shadow-xs">
-		<Sparkles class="w-3 h-3 animate-pulse" />
+	<div class="bg-linear-to-r from-rose-600 via-rose-500 to-gold-500 text-white text-[11px] font-medium py-1.5 px-4 text-center tracking-wide flex items-center justify-center gap-1.5 shadow-xs">
+		<span class="glow-sparkle inline-flex items-center justify-center text-amber-200">
+			<Sparkles class="w-3 h-3" />
+		</span>
 
-        <span>Atención personalizada vía WhatsApp | Envíos coordinados a todo Chile | Fashion Glow Boutique</span>
+		<span>Atención personalizada vía WhatsApp | { seoConfig.location.shippingLabel } | { seoConfig.legalName }</span>
 	</div>
 
 	<!-- Main navigation bar -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
 		<!-- Left: Logo -->
-		<div class="flex items-center gap-8">
+		<div class="flex items-center gap-6 lg:gap-8">
 			<Logo size="md" />
 
 			<!-- Desktop Navigation -->
-			<nav class="hidden md:flex items-center gap-1">
-				{#each mainNavLinks as link}
-					<a
-						href    = { link.href }
-						class   = "px-4 py-2 rounded-full text-sm font-medium text-secondary hover:text-primary hover:bg-elevated transition-all duration-150"
+			<nav aria-label="Navegación principal" class="hidden md:flex items-center gap-1.5">
+				{#each mainNavLinks as link ( link.href )}
+					{@const isActive = isLinkActive( link.href )}
+
+                    <a
+						href={ link.href }
+						aria-current={ isActive ? 'page' : undefined }
+						class="glow-interactive group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border select-none { isActive ? 'glow-pill-active text-white' : 'glow-pill-soft-hover border-transparent text-gold-600 dark:text-gold-500 hover:text-rose-500 dark:hover:text-rose-400' }"
 					>
-						{ link.label }
+						<span aria-hidden="true" class="glow-shimmer"></span>
+
+                        <span class="relative z-10">{ link.label }</span>
+
+                        {#if ( isActive )}
+							<span aria-hidden="true" class="glow-dot-active relative z-10 w-1.5 h-1.5 rounded-full bg-amber-200"></span>
+						{:else}
+							<span aria-hidden="true" class="glow-dot-hover relative z-10 w-1.5 h-1.5 rounded-full bg-rose-400/80"></span>
+						{/if}
 					</a>
 				{/each}
 			</nav>
 		</div>
 
 		<!-- Right: Actions & Tools -->
-		<div class="flex items-center gap-2.5">
+		<div class="flex items-center gap-2 sm:gap-2.5">
 			<!-- Quick search bar button -->
 			<a
 				href    = "/catalogo"
-				class   = "hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-subtle border border-border hover:border-rose-400 text-xs text-muted-text hover:text-primary transition-all duration-150"
+				class   = "glow-interactive glow-pill-soft-hover group hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-subtle border border-border text-xs text-muted-text hover:text-primary"
 				title   = "Buscar productos..."
 			>
-				<Search class="w-3.5 h-3.5 text-rose-500" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
 
-                <span class="pr-2">Buscar catálogo...</span>
+                <Search class="relative z-10 w-3.5 h-3.5 text-rose-500" />
 
-                <kbd class="text-[10px] px-1.5 py-0.5 rounded-md bg-elevated border border-border/80 font-mono">⌘K</kbd>
+                <span class="relative z-10 pr-2">Buscar catálogo...</span>
+
+                <kbd class="relative z-10 text-[10px] px-1.5 py-0.5 rounded-md bg-elevated border border-border/80 font-mono">⌘K</kbd>
 			</a>
 
 			<CurrencySelector class="hidden sm:block" />
@@ -59,14 +85,18 @@
 			<!-- Favorites button with live counter badge -->
 			<a
 				href        = "/favoritos"
-				class       = "relative p-2 rounded-full border border-border hover:border-rose-400 text-secondary hover:text-rose-500 hover:bg-elevated transition-all duration-150 cursor-pointer flex items-center justify-center"
+				class       = "glow-interactive glow-pill-soft-hover group relative w-9 h-9 rounded-2xl bg-subtle border border-border text-secondary hover:text-rose-500 cursor-pointer flex items-center justify-center"
 				title       = "Mis favoritos"
 				aria-label  = "Ver favoritos"
 			>
-				<Heart class="w-4 h-4 { favoritesStore.count > 0 ? 'text-rose-500 fill-rose-500' : '' }" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
 
-                {#if ( favoritesStore.count > 0 )}
-					<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold font-mono flex items-center justify-center shadow-xs">
+                <span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+					<Heart class="w-4 h-4 { favoritesStore.count > 0 ? 'text-rose-500 fill-rose-500' : '' }" />
+				</span>
+
+				{#if ( favoritesStore.count > 0 )}
+					<span class="glow-pill-active absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-white text-[10px] font-bold font-mono flex items-center justify-center">
 						{ favoritesStore.count }
 					</span>
 				{/if}
@@ -74,28 +104,24 @@
 
 			<ThemeToggle />
 
-			<!-- <a
-				href="/login"
-				class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-rose-500/25 transition-all duration-150 active:scale-95"
-			>
-				<User class="w-3.5 h-3.5" />
-				<span>Ingresar</span>
-			</a> -->
-
 			<!-- Mobile menu toggle -->
 			<button
 				type        = "button"
 				onclick     = { () => ( isMobileMenuOpen = true ) }
-				class       = "md:hidden p-2 rounded-full hover:bg-elevated text-secondary hover:text-primary transition-colors cursor-pointer"
+				class       = "md:hidden glow-interactive glow-pill-soft-hover group relative w-9 h-9 rounded-2xl bg-subtle border border-border flex items-center justify-center text-gold-600 dark:text-gold-500 hover:text-rose-500 dark:hover:text-rose-400 cursor-pointer"
 				aria-label  = "Abrir menú"
 			>
-				<Menu class="w-5 h-5" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
+
+                <span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+					<Menu class="w-4 h-4" />
+				</span>
 			</button>
 		</div>
 	</div>
 </header>
 
 <MobileMenu
-	isOpen={ isMobileMenuOpen }
-	onClose={ () => ( isMobileMenuOpen = false ) }
+	isOpen  = { isMobileMenuOpen }
+	onClose = { () => ( isMobileMenuOpen = false ) }
 />

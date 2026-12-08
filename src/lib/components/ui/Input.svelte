@@ -3,23 +3,39 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLInputAttributes {
-		value?       : string | number;
-		icon?        : Snippet;
-		suffix?      : Snippet;
-		error?       : string;
+		value?      : string | number;
+		inputRef?   : HTMLInputElement | null;
+		label?      : string;
+		labelClass? : string;
+		icon?       : Snippet;
+		suffix?     : Snippet;
+		error?      : string;
 	}
 
 	let {
-		value       = $bindable( '' ),
+		value      = $bindable( '' ),
+		inputRef   = $bindable<HTMLInputElement | null>( null ),
+		label,
+		labelClass = '',
 		icon,
 		suffix,
 		error,
-		class       : className = '',
+		id,
+		class      : className = '',
 		...rest
 	}: Props = $props();
 </script>
 
 <div class="relative w-full flex flex-col gap-1.5">
+	{#if ( label )}
+		<label
+			for={ id }
+			class="block text-xs font-semibold text-secondary leading-4 { labelClass }"
+		>
+			{ label }
+		</label>
+	{/if}
+
 	<div class="relative flex items-center w-full">
 		{#if ( icon )}
 			<div class="absolute left-3.5 flex items-center pointer-events-none text-muted-text">
@@ -28,8 +44,10 @@
 		{/if}
 
 		<input
+			{ id }
+			bind:this={ inputRef }
 			bind:value
-			class="w-full bg-subtle text-primary border border-border rounded-full py-2.5 text-sm transition-all duration-200 placeholder:text-muted-text focus:outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 { icon ? 'pl-10' : 'pl-4' } { suffix ? 'pr-10' : 'pr-4' } { error ? '!border-rose-600 !ring-rose-600/20' : '' } { className }"
+			class="glow-field w-full h-10.5 bg-elevated text-primary border border-border rounded-2xl py-2.5 text-sm leading-5 placeholder:text-muted-text disabled:opacity-50 disabled:cursor-not-allowed { icon ? 'pl-10' : 'pl-4' } { suffix ? 'pr-10' : 'pr-4' } { error ? 'glow-field-error' : '' } { className }"
 			{ ...rest }
 		/>
 
@@ -46,4 +64,3 @@
 		</span>
 	{/if}
 </div>
-

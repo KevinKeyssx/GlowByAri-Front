@@ -54,7 +54,7 @@
 		{ value }
 		oninput={ handleInput }
 		{ placeholder }
-		class="w-full bg-subtle text-primary border border-border rounded-full py-3.5 pl-11 pr-11 text-sm transition-all duration-200 placeholder:text-muted-text focus:outline-none focus:border-rose-400 focus:ring-3 focus:ring-rose-400/20 shadow-xs"
+		class="glow-field w-full bg-elevated text-primary border border-border rounded-full py-3.5 pl-11 pr-11 text-sm placeholder:text-muted-text shadow-xs"
 	/>
 
 	{#if ( value.trim().length > 0 )}
@@ -62,7 +62,7 @@
 			type="button"
 			onclick={ clear }
 			aria-label="Limpiar búsqueda"
-			class="absolute right-3.5 p-1 rounded-full text-muted-text hover:text-primary hover:bg-elevated transition-colors cursor-pointer"
+			class="glow-interactive glow-pill-soft-hover absolute right-3.5 p-1 rounded-full border border-transparent text-muted-text hover:text-rose-500 cursor-pointer"
 		>
 			<X class="w-4 h-4" />
 		</button>

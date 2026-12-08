@@ -28,7 +28,7 @@
 
 	const buildWhatsAppUrl = (): string => {
 		const cleanPhone = clientEnv.PUBLIC_WHATSAPP_NUMBER.replace( /\D/g, '' );
-		const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fashionglow.cl';
+		const origin = typeof window !== 'undefined' ? window.location.origin : clientEnv.PUBLIC_SITE_URL;
 		const productUrl = `${ origin }/producto/${ product.slug }`;
 
 		const effectivePrice = getEffectivePrice( product );
@@ -38,7 +38,7 @@
 		);
 
 		const lines: string[] = [
-			'✨ *¡Hola Fashion Glow!* Me encantó este producto y quisiera coordinar mi pedido: ✨',
+			'✨ *¡Hola GlowByAri!* Me encantó este producto y quisiera coordinar mi pedido: ✨',
 			'',
 			`👗 *Prenda:* ${ product.name }`,
 			selectedColor ? `🎨 *Color seleccionado:* ${ selectedColor }` : '',
@@ -87,26 +87,31 @@
 		onclick={ handleClick }
 		aria-label="Encargar por WhatsApp"
 		title="Encargar por WhatsApp"
-		class="rounded-full border border-emerald-500/40 hover:border-emerald-500 bg-base/85 backdrop-blur-md text-emerald-500 hover:text-white hover:bg-emerald-500 transition-all duration-200 cursor-pointer shadow-xs active:scale-90 flex items-center justify-center { iconButtonSizes[ size ] } { className }"
+		class="glow-interactive group rounded-full border border-emerald-500/40 hover:border-emerald-400 bg-base/85 backdrop-blur-md text-emerald-500 hover:text-white hover:bg-emerald-500 hover:shadow-[0_0_16px_rgba(16,185,129,0.45)] cursor-pointer shadow-xs flex items-center justify-center { iconButtonSizes[ size ] } { className }"
 	>
-		<MessageCircle class="{ iconSizes[ size ] } transition-transform duration-200 hover:scale-110" />
+		<span aria-hidden="true" class="glow-shimmer"></span>
+		<span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
+			<MessageCircle class={ iconSizes[ size ] } />
+		</span>
 	</button>
 {:else if ( variant === 'pill' )}
 	<button
 		type="button"
 		onclick={ handleClick }
-		class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs shadow-md shadow-emerald-500/25 transition-all duration-200 cursor-pointer active:scale-95 { className }"
+		class="glow-interactive group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-300/40 bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-semibold text-xs shadow-[0_6px_18px_-2px_rgba(16,185,129,0.4)] hover:brightness-105 cursor-pointer { className }"
 	>
-		<MessageCircle class={ iconSizes[ size ] } />
-		<span>{ label }</span>
+		<span aria-hidden="true" class="glow-shimmer"></span>
+		<MessageCircle class="relative z-10 { iconSizes[ size ] }" />
+		<span class="relative z-10">{ label }</span>
 	</button>
 {:else}
 	<button
 		type="button"
 		onclick={ handleClick }
-		class="w-full py-4 px-6 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-lg shadow-emerald-500/30 transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-98 { className }"
+		class="glow-interactive group w-full py-4 px-6 rounded-full border border-emerald-300/40 bg-linear-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-semibold text-sm shadow-[0_8px_24px_-2px_rgba(16,185,129,0.42)] hover:brightness-105 flex items-center justify-center gap-2.5 cursor-pointer { className }"
 	>
-		<MessageCircle class={ iconSizes[ size ] } />
-		<span>{ label }</span>
+		<span aria-hidden="true" class="glow-shimmer"></span>
+		<MessageCircle class="relative z-10 { iconSizes[ size ] }" />
+		<span class="relative z-10">{ label }</span>
 	</button>
 {/if}

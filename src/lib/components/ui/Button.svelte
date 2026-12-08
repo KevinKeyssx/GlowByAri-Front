@@ -16,7 +16,7 @@
 		...rest
 	}: Props = $props();
 
-	const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-full';
+	const baseStyles = 'glow-interactive group inline-flex items-center justify-center font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-full border';
 
 	const sizeStyles: Record<'sm' | 'md' | 'lg', string> = {
 		sm : 'px-3.5 py-1.5 text-xs gap-1.5',
@@ -25,11 +25,11 @@
 	};
 
 	const variantStyles: Record<'primary' | 'secondary' | 'outline' | 'ghost' | 'gold', string> = {
-		primary   : 'bg-rose-500 text-white hover:bg-rose-600 shadow-md hover:shadow-lg hover:shadow-rose-400/30 active:scale-98',
-		secondary : 'bg-subtle text-primary border border-border hover:border-border-subtle hover:bg-elevated active:scale-98',
-		outline   : 'border-2 border-rose-400 text-rose-500 hover:bg-rose-500/10 active:scale-98',
-		ghost     : 'text-secondary hover:text-primary hover:bg-elevated active:scale-98',
-		gold      : 'bg-gold-500 text-white hover:bg-gold-600 shadow-md hover:shadow-lg hover:shadow-gold-400/30 active:scale-98',
+		primary   : 'glow-pill-active text-white hover:brightness-105',
+		secondary : 'glow-pill-soft-hover bg-subtle text-primary border-border',
+		outline   : 'glow-pill-soft-hover border-2 border-rose-400/70 text-rose-500 dark:text-rose-400',
+		ghost     : 'glow-pill-soft-hover border-transparent text-secondary hover:text-primary',
+		gold      : 'glow-gold-pill-active text-white hover:brightness-105',
 	};
 </script>
 
@@ -37,8 +37,15 @@
 	class="{ baseStyles } { sizeStyles[ size ] } { variantStyles[ variant ] } { className }"
 	{ ...rest }
 >
+	<span
+		aria-hidden="true"
+		class="glow-shimmer"
+	></span>
+
 	{#if ( children )}
-		{@render children()}
+		<span class="relative z-10 inline-flex items-center justify-center [gap:inherit]">
+			{@render children()}
+		</span>
 	{/if}
 </button>
 

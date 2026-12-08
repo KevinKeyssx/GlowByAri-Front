@@ -43,9 +43,9 @@
 			</div>
 
 			<div class="flex flex-col gap-1 max-w-sm">
-				<h3 class="font-display font-bold text-lg text-primary">
+				<h2 class="font-display font-bold text-lg text-primary">
 					No encontramos coincidencias
-				</h3>
+				</h2>
 				<p class="text-xs text-secondary">
 					Intenta ajustar tus filtros de búsqueda, cambiar el término ingresado o restablecer los parámetros.
 				</p>

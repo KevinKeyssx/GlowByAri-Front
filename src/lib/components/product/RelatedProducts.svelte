@@ -35,11 +35,11 @@
 {#if ( related.length > 0 )}
 	<section class="flex flex-col gap-6 pt-12 border-t border-border { className }">
 		<div class="flex items-center gap-2">
-			<Sparkles class="w-4 h-4 text-rose-500" />
+			<Sparkles class="w-4 h-4 text-rose-500 glow-sparkle" />
 
-            <h3 class="font-display font-bold text-xl sm:text-2xl text-primary">
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-primary">
 				También te podría gustar
-			</h3>
+			</h2>
 		</div>
 
 		<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

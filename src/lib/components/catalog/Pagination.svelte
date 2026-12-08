@@ -39,7 +39,7 @@
 			type="button"
 			disabled={ page <= 1 }
 			onclick={ () => onPageChange?.( page - 1 ) }
-			class="p-2 rounded-full border border-border hover:border-rose-400 text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer select-none active:scale-95 shadow-xs"
+			class="glow-interactive glow-pill-soft-hover p-2 rounded-full border border-border text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer select-none shadow-xs"
 			aria-label="Página anterior"
 		>
 			<ChevronLeft class="w-3.5 h-3.5" />
@@ -55,9 +55,10 @@
 					<button
 						type="button"
 						onclick={ () => onPageChange?.( p ) }
-						class="w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs font-semibold font-mono transition-all cursor-pointer select-none { page === p ? 'bg-rose-500 text-white shadow-sm glow-rose' : 'text-secondary hover:bg-elevated' }"
+						class="glow-interactive w-7 h-7 sm:w-8 sm:h-8 rounded-full border text-xs font-semibold font-mono cursor-pointer select-none { page === p ? 'glow-pill-active text-white' : 'glow-pill-soft-hover border-transparent text-secondary hover:text-primary' }"
 					>
-						{ p }
+						<span aria-hidden="true" class="glow-shimmer"></span>
+						<span class="relative z-10">{ p }</span>
 					</button>
 				{/if}
 			{/each}
@@ -67,7 +68,7 @@
 			type="button"
 			disabled={ page >= totalPages }
 			onclick={ () => onPageChange?.( page + 1 ) }
-			class="p-2 rounded-full border border-border hover:border-rose-400 text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer select-none active:scale-95 shadow-xs"
+			class="glow-interactive glow-pill-soft-hover p-2 rounded-full border border-border text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer select-none shadow-xs"
 			aria-label="Página siguiente"
 		>
 			<ChevronRight class="w-3.5 h-3.5" />
