@@ -1,44 +1,56 @@
 <script lang="ts">
 	import { Sparkles, ArrowRight, Tag } from '@lucide/svelte';
-	import { createOffersQuery } from '$lib/queries/catalog.queries';
-	import ProductCard from '$lib/components/catalog/ProductCard.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
-	interface Props {
-		class? : string;
+    import type { ProductWithRelations }    from '$lib/types';
+	import { createOffersQuery }            from '$lib/queries/catalog.queries';
+	import ProductCard                      from '$lib/components/catalog/ProductCard.svelte';
+	import Skeleton                         from '$lib/components/ui/Skeleton.svelte';
+
+
+    interface Props {
+		initialProducts? : ProductWithRelations[];
+		class?           : string;
 	}
 
-	let {
+
+    let {
+		initialProducts,
 		class : className = '',
 	}: Props = $props();
 
-	const query = createOffersQuery();
+
+    const query = createOffersQuery( () => initialProducts );
 </script>
 
-<section class="py-16 bg-gradient-to-b from-subtle to-base { className }">
+<section class="py-16 bg-linear-to-b from-subtle to-base { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<!-- Banner Glow Header -->
-		<div class="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-rose-500/10 via-gold-500/10 to-rose-500/10 border border-gold-500/30 mb-10 flex flex-col sm:flex-row items-center justify-between gap-6 glow-gold">
+		<div class="glow-card p-8 sm:p-10 rounded-3xl bg-linear-to-r from-rose-500/10 via-gold-500/10 to-rose-500/10 border border-gold-500/30 mb-10 flex flex-col sm:flex-row items-center justify-between gap-6 glow-gold">
 			<div class="flex flex-col gap-2 text-center sm:text-left">
-				<div class="inline-flex items-center gap-1.5 self-center sm:self-start px-3 py-1 rounded-full bg-gold-500 text-white text-xs font-bold shadow-md shadow-gold-500/25">
+				<div class="glow-gold-pill-active inline-flex items-center gap-1.5 self-center sm:self-start px-3.5 py-1 rounded-full text-xs font-bold">
 					<Tag class="w-3.5 h-3.5" />
-					<span>Precios Especiales de Temporada</span>
+
+                    <span>Precios Especiales de Temporada</span>
 				</div>
-				<h2 class="font-display font-bold text-2xl sm:text-3xl text-primary">
+
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-primary">
 					Sección de Ofertas Glow
 				</h2>
-				<p class="text-xs sm:text-sm text-secondary max-w-lg">
+
+                <p class="text-xs sm:text-sm text-secondary max-w-lg">
 					Descuentos de hasta un 30% en prendas seleccionadas. Unidades limitadas con despacho express a todo el país.
 				</p>
 			</div>
 
 			<a
 				href="/catalogo?oferta=1"
-				class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gold-500 hover:bg-gold-600 text-white font-semibold text-xs shadow-md shadow-gold-500/30 transition-all shrink-0 active:scale-95"
+				class="glow-interactive glow-shimmer glow-gold-pill-active inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs shrink-0"
 			>
-				<Sparkles class="w-3.5 h-3.5" />
-				<span>Ver todas las ofertas</span>
-				<ArrowRight class="w-3.5 h-3.5" />
+				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
+
+                <span>Ver todas las ofertas</span>
+
+                <ArrowRight class="w-3.5 h-3.5" />
 			</a>
 		</div>
 
@@ -48,11 +60,15 @@
 				{#each Array( 4 ) as _}
 					<div class="flex flex-col gap-3 rounded-3xl p-4 bg-subtle border border-border">
 						<Skeleton rounded="2xl" class="aspect-3/4 w-full" />
-						<Skeleton rounded="full" class="h-4 w-1/3" />
-						<Skeleton rounded="full" class="h-5 w-3/4" />
-						<div class="flex items-center justify-between pt-2">
+
+                        <Skeleton rounded="full" class="h-4 w-1/3" />
+
+                        <Skeleton rounded="full" class="h-5 w-3/4" />
+
+                        <div class="flex items-center justify-between pt-2">
 							<Skeleton rounded="full" class="h-4 w-16" />
-							<Skeleton rounded="full" class="h-5 w-20" />
+
+                            <Skeleton rounded="full" class="h-5 w-20" />
 						</div>
 					</div>
 				{/each}
@@ -66,4 +82,3 @@
 		{/if}
 	</div>
 </section>
-
