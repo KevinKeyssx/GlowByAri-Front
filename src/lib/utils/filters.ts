@@ -25,6 +25,32 @@ export const serializeFilters = ( filters: CatalogFilters ): URLSearchParams => 
 	return params;
 };
 
+export const serializeApiFilters = ( filters: CatalogFilters ): URLSearchParams => {
+	const params = new URLSearchParams();
+
+	if ( filters.query )                              params.set( 'query', filters.query );
+	if ( filters.categorySlug )                       params.set( 'categorySlug', filters.categorySlug );
+	if ( filters.subcategorySlug )                    params.set( 'subcategorySlug', filters.subcategorySlug );
+	if ( filters.genders.length > 0 )                 params.set( 'genders', filters.genders.join( ',' ) );
+	if ( filters.brandSlugs.length > 0 )              params.set( 'brandSlugs', filters.brandSlugs.join( ',' ) );
+	if ( filters.colorFamilies.length > 0 )           params.set( 'colorFamilies', filters.colorFamilies.join( ',' ) );
+	if ( filters.sizes.length > 0 )                   params.set( 'sizes', filters.sizes.join( ',' ) );
+	if ( filters.priceMin !== null )                  params.set( 'priceMin', filters.priceMin.toString() );
+	if ( filters.priceMax !== null )                  params.set( 'priceMax', filters.priceMax.toString() );
+
+	if ( Object.keys( filters.attributes ).length > 0 ) {
+		params.set( 'attributes', JSON.stringify( filters.attributes ) );
+	}
+
+	if ( filters.onlyOnSale )                         params.set( 'onlyOnSale', 'true' );
+	if ( filters.onlyInStock )                        params.set( 'onlyInStock', 'true' );
+	if ( filters.sort )                               params.set( 'sort', filters.sort );
+	if ( filters.page )                               params.set( 'page', filters.page.toString() );
+	if ( filters.pageSize )                           params.set( 'pageSize', filters.pageSize.toString() );
+
+	return params;
+};
+
 const VALID_GENDERS: Gender[]   = [ 'HOMBRE', 'MUJER', 'UNISEX' ];
 const VALID_SORTS: SortOption[] = [
 	'relevancia', 'precio-asc', 'precio-desc', 'nombre-asc', 'nombre-desc', 'recientes',
