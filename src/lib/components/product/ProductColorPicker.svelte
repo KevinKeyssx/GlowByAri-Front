@@ -9,7 +9,7 @@
     interface Props {
 		colorGroups : ColorGroup[];
 		selected    : string;
-		onSelect    : ( colorFamily: string ) => void;
+		onSelect    : ( colorId: string ) => void;
 		class?      : string;
 	}
 
@@ -23,7 +23,7 @@
 
 
     const activeGroup = $derived<ColorGroup | undefined>(
-		colorGroups.find( ( g: ColorGroup ): boolean => g.colorFamily === selected ) ?? colorGroups[ 0 ]
+		colorGroups.find( ( g: ColorGroup ): boolean => g.colorId === selected ) ?? colorGroups[ 0 ]
 	);
 </script>
 
@@ -34,20 +34,20 @@
 		</span>
 
         <span class="font-bold text-primary capitalize">
-			{ activeGroup?.colorName ?? selected }
+			{ activeGroup?.colorName ?? 'Único' }
 		</span>
 	</div>
 
 	<div class="flex items-center flex-wrap gap-3 py-1">
-		{#each colorGroups as group ( group.colorFamily )}
-			{@const isSelected = selected === group.colorFamily}
+		{#each colorGroups as group ( group.colorId )}
+			{@const isSelected = selected === group.colorId}
 			{@const contrast = getContrastColor( group.colorHex )}
 			<Tooltip text={ group.colorName }>
 				<button
 					type="button"
-					onclick={ () => onSelect( group.colorFamily ) }
+					onclick={ () => onSelect( group.colorId ) }
 					aria-label="Color { group.colorName }"
-					class="relative w-9 h-9 rounded-full border border-border flex items-center justify-center transition-all duration-150 cursor-pointer { isSelected ? 'ring-3 ring-rose-500 ring-offset-2 scale-108' : 'hover:scale-105' }"
+					class="glow-interactive relative w-9 h-9 rounded-full border border-border flex items-center justify-center cursor-pointer { isSelected ? 'ring-3 ring-rose-500 ring-offset-2 scale-108 shadow-[0_0_14px_rgba(244,114,182,0.55)]' : 'hover:scale-105 hover:ring-2 hover:ring-rose-400/50 hover:ring-offset-1' }"
 					style="background-color: { group.colorHex };"
 				>
 					{#if ( isSelected )}
