@@ -9,6 +9,12 @@
     }                   from '@tanstack/svelte-query';
 	import { Toaster }  from 'svelte-5-french-toast';
 
+    
+	import {
+		buildOrganizationSchema,
+		buildWebSiteSchema,
+		serializeJsonLd,
+	}                           from '$lib/utils/seo';
     import Header               from '$lib/components/layout/Header.svelte';
 	import Footer               from '$lib/components/layout/Footer.svelte';
 	import { themeStore }       from '$lib/stores/theme.svelte';
@@ -21,6 +27,12 @@
 
 
     let { children }: Props = $props();
+
+
+    const globalJsonLdTag: string = `<script type="application/ld+json">${ serializeJsonLd( [
+		buildOrganizationSchema(),
+		buildWebSiteSchema(),
+	])}</` + 'script>';
 
 
     const queryClient = new QueryClient({
@@ -36,8 +48,12 @@
     onMount( () => {
 		themeStore.init();
 		currencyStore.init();
-	} );
+	});
 </script>
+
+<svelte:head>
+	{@html globalJsonLdTag}
+</svelte:head>
 
 <QueryClientProvider client={ queryClient }>
 	<Toaster
