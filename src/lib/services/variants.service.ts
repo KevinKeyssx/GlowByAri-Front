@@ -13,8 +13,13 @@ export const getVariantColors = async (): Promise<VariantColorOption[]> => {
 	return await res.json();
 };
 
-export const getVariantSizes = async (): Promise<VariantSizeOption[]> => {
-	const url = `${ clientEnv.PUBLIC_API_BASE }/${ INTERNAL_ENDPOINT.VARIANTS.SIZES }`;
+export const getVariantSizes = async (
+	subcategorySlug?: string | null
+): Promise<VariantSizeOption[]> => {
+	const query = subcategorySlug
+		? `?subcategorySlug=${ encodeURIComponent( subcategorySlug ) }`
+		: '';
+	const url = `${ clientEnv.PUBLIC_API_BASE }/${ INTERNAL_ENDPOINT.VARIANTS.SIZES }${ query }`;
 	const res = await fetch( url );
 
 	if ( !res.ok ) {
