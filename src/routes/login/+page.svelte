@@ -64,11 +64,7 @@
 	nofollow={ true }
 />
 
-<div class="min-h-[82vh] flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-gradient-to-b from-subtle via-base to-base">
-	<!-- Background glow blobs -->
-	<div class="absolute top-1/4 left-1/3 w-96 h-96 bg-rose-500/12 rounded-full blur-3xl pointer-events-none"></div>
-	<div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-gold-400/12 rounded-full blur-3xl pointer-events-none"></div>
-
+<div class="min-h-[82vh] flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-linear-to-b from-subtle/50 via-transparent to-transparent">
 	<!-- Centered Logo & Animated Card -->
 	<div class="w-full max-w-md relative z-10 flex flex-col gap-6">
 		<div class="flex justify-center">

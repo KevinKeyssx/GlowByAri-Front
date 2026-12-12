@@ -268,9 +268,10 @@
 			</p>
 			<a
 				href="/catalogo"
-				class="glow-interactive glow-shimmer glow-pill-active inline-block px-6 py-3 rounded-full font-medium text-xs"
+				class="glow-interactive glow-pill-active group inline-flex items-center justify-center px-6 py-3 rounded-full border font-medium text-xs"
 			>
-				Volver al catálogo
+				<span aria-hidden="true" class="glow-shimmer"></span>
+				<span class="relative z-10">Volver al catálogo</span>
 			</a>
 		</div>
 	{:else}

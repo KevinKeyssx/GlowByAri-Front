@@ -102,10 +102,11 @@
 
 			<a
 				href="/catalogo"
-				class="glow-interactive glow-shimmer glow-pill-active inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs cursor-pointer"
+				class="glow-interactive glow-pill-active group inline-flex items-center gap-2 px-6 py-3 rounded-full border font-semibold text-xs cursor-pointer"
 			>
-				<span>Explorar Catálogo</span>
-				<ArrowRight class="w-4 h-4" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
+				<span class="relative z-10">Explorar Catálogo</span>
+				<ArrowRight class="relative z-10 w-4 h-4" />
 			</a>
 		</div>
 	{:else}
