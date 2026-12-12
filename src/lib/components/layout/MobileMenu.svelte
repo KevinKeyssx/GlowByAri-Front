@@ -1,22 +1,29 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { X, User, Sparkles, ChevronRight } from '@lucide/svelte';
-	import { mainNavLinks } from '$lib/config/navigation';
-	import Logo from './Logo.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
+
+    import { X, Sparkles, ChevronRight } from '@lucide/svelte';
+
+    import { mainNavLinks } from '$lib/config/navigation';
+	import Drawer           from '$lib/components/ui/Drawer.svelte';
+	import SearchInput      from '$lib/components/ui/SearchInput.svelte';
+	import Logo             from './Logo.svelte';
+	import ThemeToggle      from './ThemeToggle.svelte';
 	import CurrencySelector from './CurrencySelector.svelte';
 
-	interface Props {
+
+    interface Props {
 		isOpen  : boolean;
 		onClose : () => void;
 	}
 
-	let {
+
+    let {
 		isOpen  = false,
 		onClose,
 	}: Props = $props();
 
-	const isLinkActive = ( href: string ): boolean => {
+
+    const isLinkActive = ( href: string ): boolean => {
 		if ( href === '/' ) {
 			return page.url.pathname === '/';
 		}
@@ -24,18 +31,15 @@
 	};
 </script>
 
-{#if ( isOpen )}
-	<!-- Backdrop -->
-	<button
-		type="button"
-		class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 transition-opacity animate-in fade-in duration-200 cursor-default"
-		onclick={ onClose }
-		aria-label="Cerrar menú"
-	></button>
-
-	<!-- Drawer -->
-	<div class="glow-surface-panel fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-subtle border-r z-50 p-6 flex flex-col justify-between animate-in slide-in-from-left duration-200">
-		<div class="flex flex-col gap-6">
+<Drawer
+	{ isOpen }
+	{ onClose }
+	side="left"
+	panelClass="w-80 max-w-[85vw]"
+	ariaLabel="Menú de navegación"
+>
+	<div class="h-full p-6 flex flex-col justify-between overflow-y-auto">
+		<div class="flex flex-col gap-5">
 			<div class="flex items-center justify-between pb-4 border-b border-border/70">
 				<Logo size="sm" />
 				<button
@@ -51,7 +55,13 @@
 				</button>
 			</div>
 
-			<nav class="flex flex-col gap-1.5">
+			<SearchInput
+				variant="full"
+				placeholder="Buscar prenda, marca..."
+				onAfterSearch={ onClose }
+			/>
+
+			<nav aria-label="Navegación móvil" class="flex flex-col gap-1.5">
 				{#each mainNavLinks as link ( link.href )}
 					{@const isActive = isLinkActive( link.href )}
 					<a
@@ -86,7 +96,7 @@
 				</div>
 			</div>
 
-			<a
+			<!-- <a
 				href="/login"
 				onclick={ onClose }
 				class="glow-interactive glow-pill-active group w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full border text-white font-semibold text-sm"
@@ -94,7 +104,7 @@
 				<span aria-hidden="true" class="glow-shimmer"></span>
 				<User class="relative z-10 w-4 h-4" />
 				<span class="relative z-10">Iniciar sesión</span>
-			</a>
+			</a> -->
 
 			<div class="flex items-center justify-center gap-1.5 text-[11px] text-muted-text text-center">
 				<Sparkles class="w-3 h-3 text-gold-500" />
@@ -102,5 +112,5 @@
 			</div>
 		</div>
 	</div>
-{/if}
+</Drawer>
 
