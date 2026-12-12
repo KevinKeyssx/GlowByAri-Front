@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page, navigating } from '$app/state';
-	import { goto } from '$app/navigation';
-	import type { PageData } from './$types';
+	import { goto }             from '$app/navigation';
+	import type { PageData }    from './$types';
 
 	import { SlidersHorizontal, Sparkles, RotateCcw } from '@lucide/svelte';
 
@@ -22,7 +22,6 @@
 	}                               from '$lib/types';
 	import { createCatalogQuery }   from '$lib/queries/catalog.queries';
 	import SeoHead                  from '$lib/components/seo/SeoHead.svelte';
-	import SearchBar                from '$lib/components/catalog/SearchBar.svelte';
 	import SortSelector             from '$lib/components/catalog/SortSelector.svelte';
 	import PageSizeSelector         from '$lib/components/catalog/PageSizeSelector.svelte';
 	import Pagination               from '$lib/components/catalog/Pagination.svelte';
@@ -83,23 +82,28 @@
 		} );
 	};
 
-	const activeCount = $derived( countActiveFilters( currentFilters ) );
 
-	const hasUrlParams = $derived<boolean>(
+    const activeCount = $derived( countActiveFilters( currentFilters ) );
+
+
+    const hasUrlParams = $derived<boolean>(
 		activeUrl.search.length > 0 || ( !page.shallow && data.hasQueryParams )
 	);
 
-	const seoTitle = $derived.by<string>( (): string => {
+
+    const seoTitle = $derived.by<string>( (): string => {
 		if ( currentFilters.onlyOnSale ) {
 			return 'Ofertas Glow en Moda y Calzado | GlowByAri';
 		}
-		if ( currentFilters.categorySlug ) {
+
+        if ( currentFilters.categorySlug ) {
 			const formattedCat: string = currentFilters.categorySlug
 				.replace( /-/g, ' ' )
 				.replace( /\b\w/g, ( l: string ): string => l.toUpperCase() );
 			return `Catálogo de ${ formattedCat } | GlowByAri`;
 		}
-		if ( currentFilters.genders.length === 1 ) {
+
+        if ( currentFilters.genders.length === 1 ) {
 			const genderLabel: Record<Gender, string> = {
 				HOMBRE : 'Hombre',
 				MUJER  : 'Mujer',
@@ -107,14 +111,17 @@
 			};
 			return `Colección ${ genderLabel[ currentFilters.genders[ 0 ] ] } | GlowByAri`;
 		}
-		return 'Catálogo Completo de Moda, Calzado & Accesorios | GlowByAri';
+
+        return 'Catálogo Completo de Moda, Calzado & Accesorios | GlowByAri';
 	});
 
-	const seoDescription = $derived.by<string>( (): string => {
+
+    const seoDescription = $derived.by<string>( (): string => {
 		if ( currentFilters.onlyOnSale ) {
 			return 'Aprovecha descuentos especiales en ropa, calzado y accesorios seleccionados en la sección de Ofertas Glow de GlowByAri.';
 		}
-		return 'Explora el catálogo completo de moda, calzado y accesorios de GlowByAri. Filtra por categoría, género, talla, color, marca y precio.';
+
+        return 'Explora el catálogo completo de moda, calzado y accesorios de GlowByAri. Filtra por categoría, género, talla, color, marca y precio.';
 	});
 
 	const catalogJsonLd = $derived.by<JsonLdNode[]>( (): JsonLdNode[] => {
@@ -135,35 +142,27 @@
 </script>
 
 <SeoHead
-	title={ seoTitle }
-	description={ seoDescription }
-	canonicalPath="/catalogo"
-	noindex={ hasUrlParams }
-	nofollow={ false }
-	ogType="website"
-	jsonLd={ catalogJsonLd }
+	title           = { seoTitle }
+	description     = { seoDescription }
+	canonicalPath   = "/catalogo"
+	noindex         = { hasUrlParams }
+	nofollow        = { false }
+	ogType          = "website"
+	jsonLd          = { catalogJsonLd }
 />
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
-	<!-- Page Header & Search Bar -->
-	<div class="flex flex-col gap-4">
-		<div class="flex flex-col gap-1">
-			<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-rose-500/10 border border-rose-400/25 text-rose-500 text-xs font-semibold glow-rose">
-				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
-				<span>Catálogo GlowByAri</span>
-			</div>
+	<!-- Page Header -->
+	<div class="flex flex-col gap-1">
+		<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-rose-500/10 border border-rose-400/25 text-rose-500 text-xs font-semibold glow-rose">
+			<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
 
-            <h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
-				Todas las Colecciones
-			</h1>
+            <span>Catálogo GlowByAri</span>
 		</div>
 
-		<!-- Search Bar with real-time sync -->
-		<SearchBar
-			value={ currentFilters.query }
-			onSearch={ ( q ) => updateFilters({ query: q, page: 1 }) }
-			class="max-w-2xl"
-		/>
+		<h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
+			Todas las Colecciones
+		</h1>
 	</div>
 
 	<!-- Unified Filter & Results Bar (Persistent, no layout shift) -->
