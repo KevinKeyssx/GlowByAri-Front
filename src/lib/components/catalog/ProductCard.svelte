@@ -389,10 +389,10 @@
 		</div>
 
 		<!-- Color Swatches & Price Footer -->
-		<div class="flex items-center justify-between pt-2 border-t border-border/50 gap-2">
+		<div class="flex flex-wrap items-center justify-between pt-2.5 border-t border-border/50 gap-x-3 gap-y-2">
 			<!-- Color circles -->
 			<div
-				class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-2.5 px-2.5 -my-1.5 -mx-1.5"
+				class="flex items-center gap-2.5 max-w-full overflow-x-auto no-scrollbar py-2 px-2 -my-1.5 -mx-1.5"
 				style="scrollbar-width: none !important; scrollbar-color: transparent transparent !important; -ms-overflow-style: none !important;"
 			>
 				{#each colorGroups as group ( group.colorId )}
@@ -410,15 +410,15 @@
 			</div>
 
 			<!-- Price -->
-			<div class="flex items-baseline gap-1.5 text-right shrink-0">
+			<div class="flex flex-col items-end ml-auto text-right leading-tight max-w-full">
+				<span class="text-sm font-bold font-mono whitespace-nowrap { isDiscounted ? 'text-rose-500' : 'text-primary' }">
+					{ displayPrice }
+				</span>
 				{#if ( displayBasePrice )}
-					<span class="text-xs text-muted-text line-through">
+					<span class="text-[11px] text-muted-text line-through font-mono whitespace-nowrap">
 						{ displayBasePrice }
 					</span>
 				{/if}
-				<span class="text-sm font-bold text-primary font-mono { isDiscounted ? 'text-rose-500' : '' }">
-					{ displayPrice }
-				</span>
 			</div>
 		</div>
 	</div>
