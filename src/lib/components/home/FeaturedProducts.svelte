@@ -22,7 +22,7 @@
     const query = createFeaturedQuery( () => initialProducts );
 </script>
 
-<section class="py-16 bg-base { className }">
+<section class="py-16 bg-transparent { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
 			<div class="flex flex-col gap-1 text-center sm:text-left">
