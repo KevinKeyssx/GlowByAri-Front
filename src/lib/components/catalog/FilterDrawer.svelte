@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { X, SlidersHorizontal, Sparkles } from '@lucide/svelte';
 	import type { CatalogFilters } from '$lib/types';
+	import Drawer from '$lib/components/ui/Drawer.svelte';
 	import FilterSidebar from './FilterSidebar.svelte';
 	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
@@ -25,19 +26,15 @@
 	}: Props = $props();
 </script>
 
-{#if ( isOpen )}
-	<!-- Backdrop -->
-	<button
-		type="button"
-		class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 transition-opacity animate-in fade-in duration-200"
-		onclick={ onClose }
-		aria-label="Cerrar filtros"
-	></button>
-
-	<!-- Slide-in Drawer -->
-	<div class="glow-surface-panel fixed top-0 right-0 bottom-0 w-88 max-w-[90vw] bg-subtle border-l z-50 flex flex-col animate-in slide-in-from-right duration-200">
-		<!-- Header -->
-		<div class="p-4 border-b border-border flex items-center justify-between">
+<Drawer
+	{ isOpen }
+	{ onClose }
+	side="right"
+	panelClass="w-88 max-w-[90vw]"
+	ariaLabel="Filtros de búsqueda"
+>
+	<!-- Header -->
+	<div class="p-4 border-b border-border flex items-center justify-between shrink-0">
 			<div class="flex items-center gap-2">
 				<SlidersHorizontal class="w-4 h-4 text-rose-500" />
 				<h2 class="font-display font-bold text-gold-500">
@@ -68,7 +65,7 @@
 		</div>
 
 		<!-- Bottom Action Footer -->
-		<div class="p-4 border-t border-border bg-subtle flex items-center gap-3">
+		<div class="p-4 border-t border-border bg-subtle flex items-center gap-3 shrink-0">
 			<button
 				type="button"
 				onclick={ onReset }
@@ -91,5 +88,4 @@
 				{/if}
 			</button>
 		</div>
-	</div>
-{/if}
+</Drawer>
