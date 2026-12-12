@@ -34,7 +34,7 @@
 	];
 </script>
 
-<section class="py-16 bg-base { className }">
+<section class="py-16 bg-transparent { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex flex-col items-center text-center gap-2 mb-10">
 			<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 text-gold-500 text-xs font-semibold">
@@ -56,34 +56,39 @@
 					class="glow-card glow-interactive group relative h-96 rounded-3xl overflow-hidden border border-border/80 block"
 				>
 					<img
-						src={ item.image }
-						alt="{ item.title }: { item.subtitle }"
-						width="700"
-						height="933"
-						loading="lazy"
-						decoding="async"
-						class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
+						src         = { item.image }
+						alt         = "{ item.title }: { item.subtitle }"
+						width       = "700"
+						height      = "933"
+						loading     = "lazy"
+						decoding    = "async"
+						class       = "w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
 					/>
 
 					<!-- Gradient Overlay -->
-					<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+					<div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent"></div>
 
 					<!-- Content -->
 					<div class="absolute inset-0 p-6 flex flex-col justify-end text-white gap-2">
 						<span class="text-[11px] font-semibold tracking-wider uppercase text-rose-300">
 							Explorar línea
 						</span>
-						<h3 class="font-display font-bold text-xl sm:text-2xl leading-snug">
+
+                        <h3 class="font-display font-bold text-xl sm:text-2xl leading-snug">
 							{ item.title }
 						</h3>
-						<p class="text-xs text-zinc-300 line-clamp-1">
+
+                        <p class="text-xs text-zinc-300 line-clamp-1">
 							{ item.subtitle }
 						</p>
 
 						<div class="pt-2">
-							<span class="glow-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold group-hover:bg-gradient-to-r group-hover:from-rose-500 group-hover:to-gold-500 transition-all duration-300">
-								<span>Ver catálogo</span>
-								<ArrowRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+							<span class="relative overflow-hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold group-hover:bg-linear-to-r group-hover:from-rose-500 group-hover:to-gold-500 transition-all duration-300">
+								<span aria-hidden="true" class="glow-shimmer"></span>
+
+                                <span class="relative z-10">Ver catálogo</span>
+
+                                <ArrowRight class="relative z-10 w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
 							</span>
 						</div>
 					</div>
@@ -92,4 +97,3 @@
 		</div>
 	</div>
 </section>
-
