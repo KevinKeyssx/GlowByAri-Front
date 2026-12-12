@@ -22,7 +22,7 @@
     const query = createOffersQuery( () => initialProducts );
 </script>
 
-<section class="py-16 bg-linear-to-b from-subtle to-base { className }">
+<section class="py-16 bg-linear-to-b from-subtle/60 to-transparent { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<!-- Banner Glow Header -->
 		<div class="glow-card p-8 sm:p-10 rounded-3xl bg-linear-to-r from-rose-500/10 via-gold-500/10 to-rose-500/10 border border-gold-500/30 mb-10 flex flex-col sm:flex-row items-center justify-between gap-6 glow-gold">
@@ -44,13 +44,15 @@
 
 			<a
 				href="/catalogo?oferta=1"
-				class="glow-interactive glow-shimmer glow-gold-pill-active inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs shrink-0"
+				class="glow-interactive glow-gold-pill-active group inline-flex items-center gap-2 px-6 py-3 rounded-full border font-semibold text-xs shrink-0"
 			>
-				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
+				<span aria-hidden="true" class="glow-shimmer"></span>
 
-                <span>Ver todas las ofertas</span>
+                <Sparkles class="relative z-10 w-3.5 h-3.5 glow-sparkle" />
 
-                <ArrowRight class="w-3.5 h-3.5" />
+                <span class="relative z-10">Ver todas las ofertas</span>
+
+                <ArrowRight class="relative z-10 w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
 			</a>
 		</div>
 
