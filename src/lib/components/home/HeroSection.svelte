@@ -10,19 +10,16 @@
 	}: Props = $props();
 </script>
 
-<section class="relative overflow-hidden pt-8 pb-16 lg:py-24 bg-linear-to-b from-subtle via-base to-base { className }">
-	<!-- Background glow blobs -->
-	<div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
-	<div class="absolute top-1/3 right-10 w-80 h-80 bg-gold-400/10 rounded-full blur-3xl pointer-events-none"></div>
-
+<section class="relative overflow-hidden pt-8 pb-16 lg:py-24 bg-linear-to-b from-subtle/60 via-transparent to-transparent { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 		<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 			<!-- Left Editorial Column -->
 			<div class="lg:col-span-7 flex flex-col gap-6 text-center lg:text-left">
 				<!-- Pill Badge -->
-				<div class="glow-shimmer inline-flex items-center gap-2 self-center lg:self-start px-4 py-1.5 rounded-full bg-rose-500/10 border border-rose-400/30 text-rose-500 text-xs font-semibold glow-rose">
-					<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
-					<span>Nueva Colección Otoño • Invierno 2026</span>
+				<div class="glow-interactive group inline-flex items-center gap-2 self-center lg:self-start px-4 py-1.5 rounded-full bg-rose-500/10 border border-rose-400/30 text-rose-500 text-xs font-semibold glow-rose">
+					<span aria-hidden="true" class="glow-shimmer"></span>
+					<Sparkles class="relative z-10 w-3.5 h-3.5 glow-sparkle" />
+					<span class="relative z-10">Nueva Colección Otoño • Invierno 2026</span>
 				</div>
 
 				<!-- Main Headline -->
@@ -39,10 +36,11 @@
 				<div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
 					<a
 						href="/catalogo"
-						class="glow-interactive glow-shimmer glow-pill-active w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-sm"
+						class="glow-interactive glow-pill-active group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full border font-semibold text-sm"
 					>
-						<span>Explorar Catálogo</span>
-						<ArrowRight class="w-4 h-4" />
+						<span aria-hidden="true" class="glow-shimmer"></span>
+						<span class="relative z-10">Explorar Catálogo</span>
+						<ArrowRight class="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
 					</a>
 
 					<a
