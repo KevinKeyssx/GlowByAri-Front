@@ -45,7 +45,7 @@
 	];
 </script>
 
-<section class="py-16 bg-subtle { className }">
+<section class="py-16 bg-subtle/60 { className }">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
 			<div class="flex flex-col gap-1 text-center sm:text-left">
@@ -75,16 +75,16 @@
 					class="glow-card glow-interactive group relative h-80 rounded-3xl overflow-hidden border border-border/80 bg-base block"
 				>
 					<img
-						src={ cat.image }
-						alt="Categoría { cat.title }: { cat.desc }"
-						width="500"
-						height="625"
-						loading="lazy"
-						decoding="async"
-						class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
+						src         = { cat.image }
+						alt         = "Categoría { cat.title }: { cat.desc }"
+						width       = "500"
+						height      = "625"
+						loading     = "lazy"
+						decoding    = "async"
+						class       = "w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
 					/>
 
-					<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+					<div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent"></div>
 
 					<div class="absolute inset-0 p-5 flex flex-col justify-between text-white">
 						<div class="glow-icon-box self-end p-2.5 rounded-full bg-white/20 backdrop-blur-md">
@@ -95,10 +95,12 @@
 							<span class="text-[10px] tracking-wider uppercase font-semibold text-rose-300">
 								{ cat.count }
 							</span>
-							<h3 class="font-display font-bold text-xl">
+
+                            <h3 class="font-display font-bold text-xl">
 								{ cat.title }
 							</h3>
-							<p class="text-xs text-zinc-300 line-clamp-1">
+
+                            <p class="text-xs text-zinc-300 line-clamp-1">
 								{ cat.desc }
 							</p>
 						</div>
