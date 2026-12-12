@@ -64,13 +64,24 @@
 		}}
 	/>
 
-	<div class="min-h-screen flex flex-col bg-base text-primary">
+	<div class="relative min-h-screen flex flex-col bg-base text-primary overflow-x-clip">
+		<!-- Global Background Glow Blobs -->
+		<div
+			aria-hidden="true"
+			class="fixed inset-0 pointer-events-none overflow-hidden z-0"
+		>
+			<div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-rose-500/15 rounded-full blur-3xl"></div>
+			<div class="absolute top-1/3 right-10 w-80 h-80 bg-gold-400/10 rounded-full blur-3xl"></div>
+		</div>
+
 		<Header />
 
-		<main class="flex-1">
+		<main class="relative z-10 flex-1">
 			{@render children()}
 		</main>
 
-		<Footer />
+		<div class="relative z-10">
+			<Footer />
+		</div>
 	</div>
 </QueryClientProvider>
