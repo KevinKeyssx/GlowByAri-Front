@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Search, Menu, Sparkles, Heart } from '@lucide/svelte';
+	import { Menu, Sparkles, Heart } from '@lucide/svelte';
 
 	import { mainNavLinks }   from '$lib/config/navigation';
 	import { seoConfig }      from '$lib/config/seo';
 	import { favoritesStore } from '$lib/stores/favorites.svelte';
+	import SearchInput        from '$lib/components/ui/SearchInput.svelte';
 	import Logo               from './Logo.svelte';
 	import ThemeToggle        from './ThemeToggle.svelte';
 	import CurrencySelector   from './CurrencySelector.svelte';
@@ -36,7 +37,7 @@
 	<!-- Main navigation bar -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
 		<!-- Left: Logo -->
-		<div class="flex items-center gap-6 lg:gap-8">
+		<div class="flex items-center gap-6 lg:gap-8 shrink-0">
 			<Logo size="md" />
 
 			<!-- Desktop Navigation -->
@@ -64,39 +65,30 @@
 		</div>
 
 		<!-- Right: Actions & Tools -->
-		<div class="flex items-center gap-2 sm:gap-2.5">
-			<!-- Quick search bar button -->
-			<a
-				href    = "/catalogo"
-				class   = "glow-interactive glow-pill-soft-hover group hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-subtle border border-border text-xs text-muted-text hover:text-primary"
-				title   = "Buscar productos..."
-			>
-				<span aria-hidden="true" class="glow-shimmer"></span>
+		<div class="flex items-center justify-end gap-2 sm:gap-2.5 flex-1 min-w-0">
+			<!-- Expandable Global Search Input (Desktop) -->
+			<div class="hidden sm:flex flex-1 justify-end min-w-0">
+				<SearchInput
+					variant        = "header"
+					enableShortcut = { true }
+				/>
+			</div>
 
-                <Search class="relative z-10 w-3.5 h-3.5 text-rose-500" />
-
-                <span class="relative z-10 pr-2">Buscar catálogo...</span>
-
-                <kbd class="relative z-10 text-[10px] px-1.5 py-0.5 rounded-md bg-elevated border border-border/80 font-mono">⌘K</kbd>
-			</a>
-
-			<CurrencySelector class="hidden sm:block" />
+			<CurrencySelector class="hidden sm:block shrink-0" />
 
 			<!-- Favorites button with live counter badge -->
 			<a
 				href        = "/favoritos"
-				class       = "glow-interactive glow-pill-soft-hover group relative w-9 h-9 rounded-2xl bg-subtle border border-border text-secondary hover:text-rose-500 cursor-pointer flex items-center justify-center"
+				class       = "group relative inline-flex items-center justify-center p-1.5 text-secondary hover:text-rose-500 transition-colors cursor-pointer"
 				title       = "Mis favoritos"
 				aria-label  = "Ver favoritos"
 			>
-				<span aria-hidden="true" class="glow-shimmer"></span>
-
-                <span class="glow-icon-box relative z-10 inline-flex items-center justify-center">
-					<Heart class="w-4 h-4 { favoritesStore.count > 0 ? 'text-rose-500 fill-rose-500' : '' }" />
+				<span class="glow-icon-box inline-flex items-center justify-center">
+					<Heart class="w-5 h-5 { favoritesStore.count > 0 ? 'text-rose-500 fill-rose-500' : '' }" />
 				</span>
 
 				{#if ( favoritesStore.count > 0 )}
-					<span class="glow-pill-active absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-white text-[10px] font-bold font-mono flex items-center justify-center">
+					<span class="glow-pill-active absolute -top-1 -right-1.5 min-w-3.5 h-3.5 px-0 rounded-full text-white text-[10px] font-bold font-mono leading-none flex items-center justify-center">
 						{ favoritesStore.count }
 					</span>
 				{/if}
