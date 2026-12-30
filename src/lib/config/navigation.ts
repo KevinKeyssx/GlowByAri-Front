@@ -1,6 +1,14 @@
+import type { Component } from 'svelte';
+
 export interface NavLink {
 	label : string;
 	href  : string;
+}
+
+export interface BreadcrumbItem {
+	label : string;
+	href? : string;
+	icon? : Component<{ class? : string }>;
 }
 
 export const mainNavLinks: NavLink[] = [
