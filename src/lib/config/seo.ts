@@ -19,13 +19,11 @@ export interface SeoSocialLinks {
  * Edita estos valores manualmente cuando definas ciudad/región exacta.
  */
 export interface SeoLocationConfig {
-	countryName      : string;
-	countryCode      : string;
-	region           : string;
-	locality         : string;
-	displayLabel     : string;
-	shippingLabel    : string;
-	shippingCoverage : string;
+	countryName  : string;
+	countryCode  : string;
+	region       : string;
+	locality     : string;
+	displayLabel : string;
 }
 
 export interface SeoBrandAssets {
@@ -58,7 +56,7 @@ export interface SeoConfig {
 
 export const seoConfig: SeoConfig = {
 	siteName           : 'GlowByAri',
-	legalName          : 'GlowByAri Boutique',
+	legalName          : 'GlowByAri',
 	defaultTitle       : 'GlowByAri — Tienda Online de Moda, Calzado & Accesorios',
 	defaultDescription : 'Descubre las últimas tendencias en moda masculina, femenina y unisex. Ropa, zapatillas, sandalias y accesorios exclusivos en GlowByAri.',
 	locale             : 'es_VE',
@@ -66,13 +64,11 @@ export const seoConfig: SeoConfig = {
 	defaultCurrency    : 'CLP',
 	themeColor         : '#ec4899',
 	location           : {
-		countryName      : 'Venezuela',
-		countryCode      : 'VE',
-		region           : '',
-		locality         : '',
-		displayLabel     : 'Venezuela',
-		shippingLabel    : 'Envíos a todo el país',
-		shippingCoverage : 'Envíos nacionales e internacionales',
+		countryName  : 'Venezuela',
+		countryCode  : 'VE',
+		region       : '',
+		locality     : '',
+		displayLabel : 'Venezuela',
 	},
 	brand              : {
 		logoPath    : '/logo.avif',
