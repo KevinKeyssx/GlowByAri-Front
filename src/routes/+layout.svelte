@@ -38,6 +38,8 @@
     const queryClient = new QueryClient({
 		defaultOptions : {
 			queries : {
+				staleTime            : 60_000,
+				gcTime               : 5 * 60_000,
 				refetchOnWindowFocus : false,
 				retry                : 1,
 			},
@@ -65,14 +67,12 @@
 	/>
 
 	<div class="relative min-h-screen flex flex-col bg-base text-primary overflow-x-clip">
-		<!-- Global Background Glow Blobs -->
+		<!-- Global Background Glow (GPU-friendly radial gradients) -->
 		<div
 			aria-hidden="true"
-			class="fixed inset-0 pointer-events-none overflow-hidden z-0"
-		>
-			<div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-rose-500/15 rounded-full blur-3xl"></div>
-			<div class="absolute top-1/3 right-10 w-80 h-80 bg-gold-400/10 rounded-full blur-3xl"></div>
-		</div>
+			class="fixed inset-0 pointer-events-none z-0"
+			style="background: radial-gradient( circle 28rem at 50% 22%, rgba( 236, 72, 153, 0.14 ), transparent 70% ), radial-gradient( circle 24rem at 88% 34%, rgba( 245, 158, 11, 0.10 ), transparent 70% );"
+		></div>
 
 		<Header />
 
