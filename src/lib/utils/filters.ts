@@ -56,6 +56,24 @@ const VALID_SORTS: SortOption[] = [
 	'relevancia', 'precio-asc', 'precio-desc', 'nombre-asc', 'nombre-desc', 'recientes',
 ];
 
+const parseNonNegativeNumber = ( raw: string | null ): number | null => {
+	if ( raw === null || raw.trim() === '' ) {
+		return null;
+	}
+
+	const parsed: number = Number( raw );
+	return Number.isFinite( parsed ) && parsed >= 0 ? parsed : null;
+};
+
+const parsePositiveInt = ( raw: string | null, fallback: number ): number => {
+	if ( raw === null || raw.trim() === '' ) {
+		return fallback;
+	}
+
+	const parsed: number = Number( raw );
+	return Number.isInteger( parsed ) && parsed >= 1 ? parsed : fallback;
+};
+
 export const parseFilters = ( searchParams: URLSearchParams ): CatalogFilters => {
 	const rawGenders   = searchParams.get( 'gen' )?.split( ',' ) ?? [];
 	const validGenders = rawGenders.filter( ( g ): g is Gender =>
@@ -75,9 +93,8 @@ export const parseFilters = ( searchParams: URLSearchParams ): CatalogFilters =>
 		}
 	}
 
-	const rawLimit    = searchParams.get( 'limit' );
-	const parsedLimit = rawLimit ? Number( rawLimit ) : DEFAULT_FILTERS.pageSize;
-	const validLimit  = [ 20, 40, 80, 120 ].includes( parsedLimit ) ? parsedLimit : DEFAULT_FILTERS.pageSize;
+	const parsedLimit: number = parsePositiveInt( searchParams.get( 'limit' ), DEFAULT_FILTERS.pageSize );
+	const validLimit: number  = [ 20, 40, 80, 120 ].includes( parsedLimit ) ? parsedLimit : DEFAULT_FILTERS.pageSize;
 
 	return {
 		query           : searchParams.get( 'q' ) ?? '',
@@ -87,13 +104,13 @@ export const parseFilters = ( searchParams: URLSearchParams ): CatalogFilters =>
 		brandSlugs      : searchParams.get( 'marca' )?.split( ',' ).filter( Boolean ) ?? [],
 		colorFamilies   : searchParams.get( 'color' )?.split( ',' ).filter( Boolean ) ?? [],
 		sizes           : searchParams.get( 'talla' )?.split( ',' ).filter( Boolean ) ?? [],
-		priceMin        : searchParams.get( 'pmin' ) ? Number( searchParams.get( 'pmin' ) ) : null,
-		priceMax        : searchParams.get( 'pmax' ) ? Number( searchParams.get( 'pmax' ) ) : null,
+		priceMin        : parseNonNegativeNumber( searchParams.get( 'pmin' ) ),
+		priceMax        : parseNonNegativeNumber( searchParams.get( 'pmax' ) ),
 		attributes,
 		onlyOnSale      : searchParams.get( 'oferta' ) === '1',
 		onlyInStock     : searchParams.get( 'stock' ) === '1',
 		sort            : validSort,
-		page            : Number( searchParams.get( 'pag' ) ?? 1 ),
+		page            : parsePositiveInt( searchParams.get( 'pag' ), 1 ),
 		pageSize        : validLimit,
 	};
 };
