@@ -1,19 +1,22 @@
+import path from 'node:path';
 import adapter from '@sveltejs/adapter-auto';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
-export default defineConfig( {
+export default defineConfig({
 	plugins : [
 		tailwindcss(),
-		sveltekit( {
+		sveltekit({
 			adapter : adapter(),
-			alias   : {
-				$lib : 'src/lib'
-			}
-		} )
+		}),
 	],
-	ssr : {
-		noExternal : [ 'bits-ui' ]
-	}
-} );
+	resolve : {
+		alias : {
+			$lib : path.resolve( 'src/lib' ),
+		},
+	},
+	ssr     : {
+		noExternal : [ 'bits-ui' ],
+	},
+});
