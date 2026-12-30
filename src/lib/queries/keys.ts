@@ -5,6 +5,7 @@ export const queryKeys = {
 		all      : [ 'catalog' ] as const,
 		list     : ( filters: CatalogFilters ) => [ 'catalog', 'list', filters ] as const,
 		detail   : ( slug: string ) => [ 'catalog', 'detail', slug ] as const,
+		related  : ( categorySlug: string ) => [ 'catalog', 'related', categorySlug ] as const,
 		featured : () => [ 'catalog', 'featured' ] as const,
 		offers   : () => [ 'catalog', 'offers' ] as const,
 	},
