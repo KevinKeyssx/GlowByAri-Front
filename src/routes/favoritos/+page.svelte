@@ -8,11 +8,15 @@
 	import ProductCard              from '$lib/components/catalog/ProductCard.svelte';
 	import Skeleton                 from '$lib/components/ui/Skeleton.svelte';
 
-	// Query all products to filter by favorited IDs
-	const catalogQuery = createCatalogQuery( () => ({
-		...DEFAULT_FILTERS,
-		limit : 100,
-	}) );
+	// Query catalog only when user has saved favorites (respects pageSize=120 max)
+	const catalogQuery = createCatalogQuery(
+		() => ({
+			...DEFAULT_FILTERS,
+			pageSize : 120,
+		}),
+		undefined,
+		() => favoritesStore.count > 0,
+	);
 
 	const favoriteProducts = $derived(
 		( catalogQuery.data?.products ?? [] ).filter( ( p ) => favoritesStore.has( p.id ) ),
@@ -44,7 +48,7 @@
 			</div>
 
             <div class="flex items-center gap-3">
-				<h1 class="text-3xl sm:text-4xl font-display font-bold text-primary">
+				<h1 class="text-3xl sm:text-4xl font-display font-normal leading-snug text-primary">
 					Mis Favoritos
 				</h1>
 
@@ -73,7 +77,7 @@
 	</div>
 
 	<!-- Content -->
-	{#if ( catalogQuery.isPending )}
+	{#if ( favoritesStore.count > 0 && catalogQuery.isPending )}
 		<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
 			{#each Array( 4 ) as _}
 				<div class="space-y-3">
@@ -91,7 +95,7 @@
 			</div>
 
 			<div class="space-y-2">
-				<h2 class="text-2xl font-bold font-display text-primary">
+				<h2 class="text-2xl font-bold text-primary">
 					Tu lista de favoritos está vacía
 				</h2>
 
