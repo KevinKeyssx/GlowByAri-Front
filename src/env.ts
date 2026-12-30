@@ -20,6 +20,6 @@ export const variables = defineEnvVars({
 	BACKEND_API_URL : {
 		public      : false,
 		description : 'Base URL for GlowByAri-Back NestJS API',
-		schema      : optionalString( 'http://localhost:3000/api/v1' ),
+		schema      : optionalString( '' ),
 	},
 });
