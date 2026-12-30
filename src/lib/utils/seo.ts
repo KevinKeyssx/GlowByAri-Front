@@ -9,6 +9,7 @@ import type {
 	VariantImageResponse,
 } from '$lib/types';
 import { getProductFallbackImages } from '$lib/utils/colors';
+import { stripHtmlTags } from '$lib/utils/rich-text';
 import {
 	getEffectivePrice,
 	getVariantEffectivePrice,
@@ -262,7 +263,7 @@ export const buildProductSchema = (
 		'@type'     : 'Product',
 		'@id'       : `${ productUrl }#product`,
 		name        : product.name,
-		description : truncateMetaDescription( product.description || product.name, 300 ),
+		description : truncateMetaDescription( stripHtmlTags( product.description ) || product.name, 300 ),
 		image       : uniqueImages,
 		url         : productUrl,
 		sku         : variants[ 0 ]?.sku ?? product.slug,
