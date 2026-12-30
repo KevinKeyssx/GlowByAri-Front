@@ -9,7 +9,7 @@ const clientEnvSchema = z.object({
 			.trim()
 		),
 	PUBLIC_API_BASE				: z.string().default( '/api' ),
-	PUBLIC_SITE_URL				: z.string().url( 'PUBLIC_SITE_URL debe ser una URL válida' )
+	PUBLIC_SITE_URL				: z.url( 'PUBLIC_SITE_URL debe ser una URL válida' )
 		.default( 'https://glowbyari.com' )
 		.transform( ( val: string ): string => val.replace( /\/+$/, '' ) ),
 	PUBLIC_CLOUDINARY_BASE_URL	: z.string().default( 'https://res.cloudinary.com/your_cloud_name/image/upload' )
@@ -26,7 +26,7 @@ const parsedClientEnv = clientEnvSchema.safeParse({
 });
 
 if ( !parsedClientEnv.success ) {
-	console.error( 'Error en variables de entorno cliente (Front):', parsedClientEnv.error.format() );
+	console.error( 'Error en variables de entorno cliente (Front):', z.treeifyError( parsedClientEnv.error ) );
 	throw new Error( 'Variables de entorno inválidas para el cliente.' );
 }
 
