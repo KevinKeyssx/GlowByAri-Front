@@ -12,11 +12,6 @@ export const variables = defineEnvVars({
 		description : 'Secret header sent to GlowByAri-Back API',
 		schema      : optionalString( '' ),
 	},
-	APP_SECRET_KEY  : {
-		public      : false,
-		description : 'Legacy secret key fallback sent as x-secret header',
-		schema      : optionalString( '' ),
-	},
 	BACKEND_API_URL : {
 		public      : false,
 		description : 'Base URL for GlowByAri-Back NestJS API',

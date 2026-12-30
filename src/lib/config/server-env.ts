@@ -1,6 +1,5 @@
 import {
 	X_SECRET as ENV_X_SECRET,
-	APP_SECRET_KEY as ENV_APP_SECRET_KEY,
 	BACKEND_API_URL as ENV_BACKEND_API_URL,
 } from '$app/env/private';
 import { z } from 'zod';
@@ -29,8 +28,7 @@ const serverEnvSchema = z.object({
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 const rawSecret: string | undefined = ( ENV_X_SECRET || undefined )
-	?? ( ENV_APP_SECRET_KEY || undefined )
-	?? ( typeof process !== 'undefined' ? ( process.env?.X_SECRET ?? process.env?.APP_SECRET_KEY ) : undefined );
+	?? ( typeof process !== 'undefined' ? process.env?.X_SECRET : undefined );
 
 const rawBackendUrl: string | undefined = ( ENV_BACKEND_API_URL || undefined )
 	?? ( typeof process !== 'undefined' ? process.env?.BACKEND_API_URL : undefined );

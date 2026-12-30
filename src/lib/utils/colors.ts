@@ -1,4 +1,3 @@
-import { clientEnv } from '$lib/config/client-env';
 import type { ProductVariant, VariantImageResponse } from '$lib/types';
 
 export interface ColorGroup {
@@ -13,8 +12,8 @@ export interface ColorGroup {
 }
 
 export const resolveProductImageUrl = (
-	rawUrl?      : string | null,
-	productSlug? : string | null
+	rawUrl?       : string | null,
+	_productSlug? : string | null
 ): string => {
 	if ( !rawUrl ) {
 		return '';
@@ -35,15 +34,7 @@ export const resolveProductImageUrl = (
 		return trimmedUrl;
 	}
 
-	const cleanBase: string = clientEnv.PUBLIC_CLOUDINARY_BASE_URL.replace( /\/+$/, '' );
-	const cleanFile: string = trimmedUrl.replace( /^\/+/, '' );
-
-	if ( productSlug && productSlug.trim().length > 0 ) {
-		const cleanSlug: string = productSlug.trim().replace( /^\/+|\/+$/g, '' );
-		return `${ cleanBase }/products/${ cleanSlug }/${ cleanFile }`;
-	}
-
-	return `${ cleanBase }/${ cleanFile }`;
+	return '';
 };
 
 const withResolvedImage = (
