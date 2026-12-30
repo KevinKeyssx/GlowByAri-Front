@@ -21,7 +21,7 @@
 		<span>Error { statusCode }</span>
 	</div>
 
-	<h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
+	<h1 class="font-display font-normal leading-snug text-3xl sm:text-4xl text-primary">
 		{ isNotFound ? 'Producto o página no encontrada' : 'Ocurrió un problema inesperado' }
 	</h1>
 

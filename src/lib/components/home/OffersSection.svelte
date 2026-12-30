@@ -33,12 +33,12 @@
                     <span>Precios Especiales de Temporada</span>
 				</div>
 
-                <h2 class="font-display font-bold text-2xl sm:text-3xl text-primary">
+                <h2 class="font-display font-normal leading-snug text-2xl sm:text-3xl text-primary">
 					Sección de Ofertas Glow
 				</h2>
 
                 <p class="text-xs sm:text-sm text-secondary max-w-lg">
-					Descuentos de hasta un 30% en prendas seleccionadas. Unidades limitadas con despacho express a todo el país.
+					Descuentos de hasta un 30% en prendas seleccionadas. Unidades limitadas por temporada.
 				</p>
 			</div>
 

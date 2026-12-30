@@ -81,7 +81,7 @@
 						</span>
 					</div>
 
-					<h1 class="font-display font-bold text-2xl sm:text-3xl text-gold-500 glow-gold-text tracking-tight">
+					<h1 class="font-display font-normal leading-snug text-2xl sm:text-3xl text-gold-500 glow-gold-text">
 						Bienvenido a tu Espacio Glow
 					</h1>
 					<p class="text-xs sm:text-sm text-secondary max-w-xs leading-relaxed">

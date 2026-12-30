@@ -49,13 +49,13 @@
 
 <div class="flex flex-wrap items-center gap-3 { className }">
 	<!-- Effective price -->
-	<span class="font-bold font-mono text-primary { sizeClasses[ size ].text } { hasDiscount ? 'text-rose-500' : '' }">
+	<span class="font-bold font-mono { sizeClasses[ size ].text } { hasDiscount ? 'text-rose-500' : 'text-gold-600 dark:text-gold-500' }">
 		{ formattedEffective }
 	</span>
 
 	<!-- Original price strikethrough -->
 	{#if ( hasDiscount )}
-		<span class="font-mono text-muted-text line-through { sizeClasses[ size ].orig }">
+		<span class="font-mono text-secondary line-through { sizeClasses[ size ].orig }">
 			{ formattedOriginal }
 		</span>
 
@@ -67,7 +67,7 @@
 	{/if}
 
 	<!-- Currency note -->
-	<span class="text-[11px] text-muted-text font-medium self-end pb-1">
+	<span class="text-xs text-secondary font-medium self-end pb-1">
 		({ currencyStore.active })
 	</span>
 </div>

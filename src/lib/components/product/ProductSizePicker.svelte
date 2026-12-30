@@ -34,14 +34,15 @@
 </script>
 
 <div class="flex flex-col gap-2.5 { className }">
-	<div class="flex items-center justify-between text-xs">
-		<span class="font-semibold text-secondary uppercase tracking-wider text-[11px]">
+	<div class="flex items-center justify-between gap-2 text-xs">
+		<span class="font-semibold text-primary/80 dark:text-secondary uppercase tracking-wider text-[11px]">
 			Talla:
 		</span>
 
         {#if ( selectedVariant )}
-			<span class="text-xs font-mono text-muted-text">
-				SKU: { selectedVariant.sku }
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-elevated border border-border text-primary">
+				<span class="text-secondary font-sans uppercase tracking-wider text-[10px] font-semibold">SKU:</span>
+				<span>{ selectedVariant.sku }</span>
 			</span>
 		{/if}
 	</div>

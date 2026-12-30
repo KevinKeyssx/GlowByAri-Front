@@ -160,7 +160,7 @@
             <span>Catálogo GlowByAri</span>
 		</div>
 
-		<h1 class="font-display font-bold text-3xl sm:text-4xl text-primary">
+		<h1 class="font-display font-normal leading-snug text-3xl sm:text-4xl text-primary">
 			Todas las Colecciones
 		</h1>
 	</div>

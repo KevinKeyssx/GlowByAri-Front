@@ -41,7 +41,7 @@
 				<Sparkles class="w-3.5 h-3.5 glow-sparkle" />
 				<span>Acceso por Género</span>
 			</div>
-			<h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-primary">
+			<h2 class="font-display font-normal leading-snug text-2xl sm:text-3xl lg:text-4xl text-primary">
 				Explora por Tu Preferencia
 			</h2>
 			<p class="text-xs sm:text-sm text-secondary max-w-md">
@@ -74,7 +74,7 @@
 							Explorar línea
 						</span>
 
-                        <h3 class="font-display font-bold text-xl sm:text-2xl leading-snug">
+                        <h3 class="font-bold text-xl sm:text-2xl leading-snug">
 							{ item.title }
 						</h3>
 

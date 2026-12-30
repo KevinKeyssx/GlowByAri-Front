@@ -37,7 +37,7 @@
 	<div class="p-4 border-b border-border flex items-center justify-between shrink-0">
 			<div class="flex items-center gap-2">
 				<SlidersHorizontal class="w-4 h-4 text-rose-500" />
-				<h2 class="font-display font-bold text-gold-500">
+				<h2 class="font-bold text-gold-500">
 					Filtros de Búsqueda
 				</h2>
 			</div>

@@ -37,7 +37,7 @@
 		<div class="flex items-center gap-2">
 			<Sparkles class="w-4 h-4 text-rose-500 glow-sparkle" />
 
-            <h2 class="font-display font-bold text-xl sm:text-2xl text-primary">
+            <h2 class="font-display font-normal leading-snug text-xl sm:text-2xl text-primary">
 				También te podría gustar
 			</h2>
 		</div>

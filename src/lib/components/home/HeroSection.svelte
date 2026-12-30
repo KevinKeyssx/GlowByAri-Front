@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sparkles, ArrowRight, Truck } from '@lucide/svelte';
+	import { Sparkles, ArrowRight, ShieldCheck } from '@lucide/svelte';
 
 	interface Props {
 		class? : string;
@@ -23,13 +23,13 @@
 				</div>
 
 				<!-- Main Headline -->
-				<h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-primary leading-tight">
+				<h1 class="font-display font-normal text-4xl sm:text-5xl lg:text-6xl text-primary leading-snug">
 					Eleva tu estilo con la <span class="bg-linear-to-r from-rose-500 via-rose-600 to-gold-500 bg-clip-text text-transparent italic">esencia glow</span> de la moda
 				</h1>
 
 				<!-- Subheading -->
 				<p class="text-secondary text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-					Prendas de autor, calzado de tendencia y accesorios diseñados para destacar. Encuentra las últimas colecciones urbanas, elegantes y contemporáneas con despacho a todo el país y pagos multi-moneda.
+					Prendas de autor, calzado de tendencia y accesorios diseñados para destacar. Encuentra las últimas colecciones urbanas, elegantes y contemporáneas con atención personalizada y pagos multi-moneda.
 				</p>
 
 				<!-- CTA Buttons -->
@@ -55,21 +55,21 @@
 				<!-- Micro guarantees -->
 				<div class="grid grid-cols-3 gap-4 pt-6 border-t border-border/60 max-w-lg mx-auto lg:mx-0">
 					<div class="flex flex-col items-center lg:items-start">
-						<span class="font-display font-bold text-xl text-primary">+2.5K</span>
+						<span class="font-bold tabular-nums text-xl text-primary">+2.5K</span>
 
                         <span class="text-[11px] text-muted-text">Clientes felices</span>
 					</div>
 
                     <div class="flex flex-col items-center lg:items-start">
-						<span class="font-display font-bold text-xl text-rose-500">100%</span>
+						<span class="font-bold tabular-nums text-xl text-rose-500">100%</span>
 
                         <span class="text-[11px] text-muted-text">Calidad premium</span>
 					</div>
 
                     <div class="flex flex-col items-center lg:items-start">
-						<span class="font-display font-bold text-xl text-gold-500">24/48h</span>
+						<span class="font-bold text-xl text-gold-500">Exclusivo</span>
 
-                        <span class="text-[11px] text-muted-text">Despacho express</span>
+                        <span class="text-[11px] text-muted-text">Edición cuidada</span>
 					</div>
 				</div>
 			</div>
@@ -82,7 +82,9 @@
 						<div class="space-y-4">
 							<div class="glow-card rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 aspect-3/4">
 								<img
-									src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"
+									src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=75"
+									srcset="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=75 400w, https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=75 600w, https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=75 800w"
+									sizes="( max-width: 640px ) 45vw, ( max-width: 1024px ) 28vw, 240px"
 									alt="Modelo luciendo conjunto urbano de la colección GlowByAri"
 									width="600"
 									height="800"
@@ -94,12 +96,12 @@
 
                             <div class="glow-card p-4 rounded-3xl bg-subtle border border-border/80 shadow-md">
 								<div class="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-wider mb-1">
-									<Truck class="w-3.5 h-3.5" />
-									<span>Despacho Rápido</span>
+									<ShieldCheck class="w-3.5 h-3.5" />
+									<span>Atención Directa</span>
 								</div>
 
                                 <p class="text-[11px] text-secondary">
-									Envíos coordinados a nivel nacional e internacional.
+									Asesoría personalizada en cada pedido.
 								</p>
 							</div>
 						</div>
@@ -107,13 +109,15 @@
 						<div class="space-y-4 pt-8">
 							<div class="glow-pill-active p-4 rounded-3xl text-white">
 								<span class="text-xs uppercase tracking-wider font-semibold opacity-90">Destacado</span>
-								<p class="font-display font-bold text-lg mt-0.5 mb-1">Estilo Urbano</p>
+								<p class="font-bold text-lg mt-0.5 mb-1">Estilo Urbano</p>
 								<p class="text-[11px] opacity-90">Prendas con caída perfecta y confección cuidada.</p>
 							</div>
 
 							<div class="glow-card rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 aspect-3/4">
 								<img
-									src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"
+									src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=75"
+									srcset="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=400&q=75 400w, https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=75 600w, https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=75 800w"
+									sizes="( max-width: 640px ) 45vw, ( max-width: 1024px ) 28vw, 240px"
 									alt="Tendencias en moda femenina y calzado exclusivo de GlowByAri"
 									width="600"
 									height="800"

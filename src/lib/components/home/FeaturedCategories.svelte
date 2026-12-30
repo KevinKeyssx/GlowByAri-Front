@@ -53,7 +53,7 @@
 					<Sparkles class="w-3.5 h-3.5" />
 					<span>Explora el Catálogo</span>
 				</div>
-				<h2 class="font-display font-bold text-2xl sm:text-3xl text-primary">
+				<h2 class="font-display font-normal leading-snug text-2xl sm:text-3xl text-primary">
 					Categorías Principales
 				</h2>
 			</div>
@@ -96,7 +96,7 @@
 								{ cat.count }
 							</span>
 
-                            <h3 class="font-display font-bold text-xl">
+                            <h3 class="font-bold text-xl">
 								{ cat.title }
 							</h3>
 

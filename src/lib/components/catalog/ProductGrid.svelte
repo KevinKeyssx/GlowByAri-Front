@@ -43,7 +43,7 @@
 			</div>
 
 			<div class="flex flex-col gap-1 max-w-sm">
-				<h2 class="font-display font-bold text-lg text-primary">
+				<h2 class="font-bold text-lg text-primary">
 					No encontramos coincidencias
 				</h2>
 				<p class="text-xs text-secondary">

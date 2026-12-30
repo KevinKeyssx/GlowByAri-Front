@@ -32,7 +32,7 @@
                     <span>Selección Exclusiva</span>
 				</div>
 
-                <h2 class="font-display font-bold text-2xl sm:text-3xl text-primary">
+                <h2 class="font-display font-normal leading-snug text-2xl sm:text-3xl text-primary">
 					Productos Destacados Glow
 				</h2>
 			</div>
