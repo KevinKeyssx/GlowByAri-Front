@@ -2,10 +2,9 @@ import type { RequestHandler } from './$types';
 import { proxyToBackend } from '$lib/server/api-proxy';
 import { EXTERNAL_ENDPOINT } from '$lib/utils/endpoints';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async (): Promise<Response> => {
 	return await proxyToBackend({
-		endpoint     : EXTERNAL_ENDPOINT.ATTRIBUTES.LIST,
-		method       : 'GET',
-		searchParams : url.searchParams,
+		endpoint : EXTERNAL_ENDPOINT.ATTRIBUTES.LIST,
+		method   : 'GET',
 	});
 };
