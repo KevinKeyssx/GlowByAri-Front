@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Heart, Sparkles, Send, ShieldCheck, Truck, RefreshCw, CreditCard } from '@lucide/svelte';
+	import { Heart, Sparkles, Send, ShieldCheck, MessageCircle, RefreshCw, CreditCard } from '@lucide/svelte';
 	import Logo from './Logo.svelte';
 	import { footerLinks } from '$lib/config/navigation';
 	import { seoConfig } from '$lib/config/seo';
@@ -22,11 +22,11 @@
 		<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
 			<div class="group flex items-center gap-3.5">
 				<div class="glow-icon-box glow-icon-box-inactive w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-400/20 text-rose-500 flex items-center justify-center shrink-0">
-					<Truck class="w-5 h-5" />
+					<MessageCircle class="w-5 h-5" />
 				</div>
 				<div>
-					<p class="text-xs font-semibold text-primary">{ seoConfig.location.shippingLabel }</p>
-					<p class="text-[11px] text-muted-text">Gratis en compras sobre $49.990</p>
+					<p class="text-xs font-semibold text-primary">Atención Personalizada</p>
+					<p class="text-[11px] text-muted-text">Asesoría directa en cada pedido</p>
 				</div>
 			</div>
 
@@ -74,7 +74,7 @@
 				</p>
 				<div class="flex items-center gap-2 text-xs text-muted-text">
 					<Sparkles class="w-4 h-4 text-gold-500" />
-					<span>{ seoConfig.location.displayLabel } • { seoConfig.location.shippingCoverage }</span>
+					<span>{ seoConfig.location.displayLabel } • Moda & Accesorios Exclusivos</span>
 				</div>
 			</div>
 
