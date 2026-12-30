@@ -102,6 +102,34 @@ export const getVariantPrimaryImage = (
 	return firstImg ? withResolvedImage( firstImg, productSlug ) : null;
 };
 
+export const getVariantGalleryImages = (
+	variant      : ProductVariant | null | undefined,
+	productSlug? : string
+): VariantImageResponse[] => {
+	if ( !variant ) {
+		return [];
+	}
+
+	if ( variant.images && variant.images.length > 0 ) {
+		return variant.images
+			.filter( ( img: VariantImageResponse ): boolean => Boolean( img?.url ) )
+			.map( ( img: VariantImageResponse ): VariantImageResponse => withResolvedImage( img, productSlug ) )
+			.sort( ( a: VariantImageResponse, b: VariantImageResponse ): number => {
+				if ( a.isPrimary !== b.isPrimary ) {
+					return a.isPrimary ? -1 : 1;
+				}
+
+				return a.position - b.position;
+			});
+	}
+
+	if ( variant.primaryImage?.url ) {
+		return [ withResolvedImage( variant.primaryImage, productSlug ) ];
+	}
+
+	return [];
+};
+
 export const getProductFallbackImages = (
 	variants     : ProductVariant[] | undefined,
 	productSlug? : string
