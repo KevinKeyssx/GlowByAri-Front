@@ -179,6 +179,9 @@
 			hasDragged = false;
 			startX = e.clientX;
 			startScrollLeft = node.scrollLeft;
+
+			window.addEventListener( 'mousemove', onMouseMove );
+			window.addEventListener( 'mouseup', onMouseUp );
 		};
 
 		const onMouseMove = ( e: MouseEvent ): void => {
@@ -197,6 +200,9 @@
 		};
 
 		const onMouseUp = (): void => {
+			window.removeEventListener( 'mousemove', onMouseMove );
+			window.removeEventListener( 'mouseup', onMouseUp );
+
 			if ( !isDown ) {
 				return;
 			}
@@ -235,8 +241,6 @@
 		};
 
 		node.addEventListener( 'mousedown', onMouseDown );
-		window.addEventListener( 'mousemove', onMouseMove );
-		window.addEventListener( 'mouseup', onMouseUp );
 		node.addEventListener( 'wheel', onWheel, ({ passive: false }) );
 		node.addEventListener( 'click', onCaptureClick, true );
 		node.addEventListener( 'dragstart', onDragStart );
@@ -381,7 +385,7 @@
 			<Tooltip text={ product.name }>
 				<a
 					href="/producto/{ product.slug }"
-					class="font-display font-medium text-sm text-primary group-hover:text-rose-500 transition-colors line-clamp-1"
+					class="font-semibold text-sm text-primary group-hover:text-rose-500 transition-colors line-clamp-1"
 				>
 					{ product.name }
 				</a>
