@@ -48,7 +48,7 @@ export const load: PageServerLoad = async ({ params, isDataRequest }): Promise<P
 			searchParams : serializeApiFilters({
 				...DEFAULT_FILTERS,
 				categorySlug : product.category.slug,
-				pageSize     : 8,
+				pageSize     : 4,
 			}),
 		});
 
