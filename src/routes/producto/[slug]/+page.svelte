@@ -1,17 +1,19 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
-	import { Sparkles, Truck, ChevronRight } from '@lucide/svelte';
+	import { Sparkles, ShieldCheck, House, ShoppingBag, Tag } from '@lucide/svelte';
 	import {
 		createProductQuery,
-		createCatalogQuery,
+		createRelatedProductsQuery,
 	}                           from '$lib/queries/catalog.queries';
-	import {
-		DEFAULT_FILTERS,
-		type ProductVariant,
-		type VariantImageResponse,
+	import type {
+		ProductVariant,
+		VariantImageResponse,
 	}                           from '$lib/types';
 	import { seoConfig }        from '$lib/config/seo';
+	import type {
+		BreadcrumbItem as NavBreadcrumbItem,
+	}                           from '$lib/config/navigation';
 	import {
 		buildBreadcrumbSchema,
 		buildProductSchema,
@@ -21,6 +23,7 @@
 	}                           from '$lib/utils/seo';
 	import {
 		groupByColorFamily,
+		getVariantGalleryImages,
 		getProductFallbackImages,
 		type ColorGroup,
 	}                           from '$lib/utils/colors';
@@ -35,6 +38,9 @@
 	import ProductSizePicker    from '$lib/components/product/ProductSizePicker.svelte';
 	import ProductAttributes    from '$lib/components/product/ProductAttributes.svelte';
 	import RelatedProducts      from '$lib/components/product/RelatedProducts.svelte';
+	import RichTextContent      from '$lib/components/ui/RichTextContent.svelte';
+	import { stripHtmlTags }    from '$lib/utils/rich-text';
+	import Breadcrumb           from '$lib/components/ui/Breadcrumb.svelte';
 	import Skeleton             from '$lib/components/ui/Skeleton.svelte';
 	import FavoriteButton       from '$lib/components/ui/FavoriteButton.svelte';
 	import TelegramButton       from '$lib/components/ui/TelegramButton.svelte';
@@ -51,7 +57,10 @@
 		() => ( data.product?.slug === slug ? data.product : undefined ),
 	);
 	const product       = $derived( productQuery.data ?? ( data.product?.slug === slug ? data.product : null ) );
-	const catalogQuery  = createCatalogQuery( () => DEFAULT_FILTERS );
+	const relatedQuery  = createRelatedProductsQuery(
+		() => product?.category?.slug,
+		() => ( data.product?.slug === slug && data.relatedProducts.length > 0 ? data.relatedProducts : undefined ),
+	);
 
 	// Color groups
 	const colorGroups = $derived<ColorGroup[]>(
@@ -107,8 +116,15 @@
 		selectedColorGroup?.colorName ?? null
 	);
 
-	// Galería para el color seleccionado (con fallback a la primera galería disponible del producto)
+	// Galería para la variante seleccionada (con prioridad de imagen principal y fallback al color/producto)
 	const galleryImages = $derived.by<VariantImageResponse[]>( (): VariantImageResponse[] => {
+		if ( product && selectedVariant ) {
+			const variantImages: VariantImageResponse[] = getVariantGalleryImages( selectedVariant, product.slug );
+			if ( variantImages.length > 0 ) {
+				return variantImages;
+			}
+		}
+
 		if ( selectedColorGroup && selectedColorGroup.images.length > 0 ) {
 			return selectedColorGroup.images;
 		}
@@ -152,7 +168,7 @@
 
 	const productSeoDescription = $derived<string>(
 		product
-			? ( product.description?.trim() || `Compra ${ product.name } en ${ seoConfig.siteName }. Consulta tallas, colores y disponibilidad.` )
+			? ( stripHtmlTags( product.description ) || `Compra ${ product.name } en ${ seoConfig.siteName }. Consulta tallas, colores y disponibilidad.` )
 			: 'El producto solicitado no está disponible actualmente en GlowByAri.'
 	);
 
@@ -173,6 +189,30 @@
 			items.push({
 				name : product.name,
 				path : `/producto/${ product.slug }`,
+			});
+		}
+
+		return items;
+	});
+
+	const navBreadcrumbs = $derived.by<NavBreadcrumbItem[]>( (): NavBreadcrumbItem[] => {
+		const items: NavBreadcrumbItem[] = [
+			{ label : 'Inicio',   href : '/',         icon : House },
+			{ label : 'Catálogo', href : '/catalogo', icon : ShoppingBag },
+		];
+
+		if ( product?.category ) {
+			items.push({
+				label : product.category.name,
+				href  : `/catalogo?cat=${ product.category.slug }`,
+				icon  : Tag,
+			});
+		}
+
+		if ( product ) {
+			items.push({
+				label : product.name,
+				icon  : Sparkles,
 			});
 		}
 
@@ -221,32 +261,15 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
 	<!-- Breadcrumbs -->
-	<nav aria-label="Ruta de navegación" class="flex items-center gap-2 text-xs text-muted-text">
-		<a href="/" class="hover:text-primary transition-colors">Inicio</a>
-
-		<ChevronRight class="w-3.5 h-3.5" />
-
-		<a href="/catalogo" class="hover:text-primary transition-colors">Catálogo</a>
-
-		<ChevronRight class="w-3.5 h-3.5" />
-
-		{#if ( product )}
-			{#if ( product.category )}
-				<a
-					href="/catalogo?cat={ product.category.slug }"
-					class="hover:text-primary transition-colors capitalize"
-				>
-					{ product.category.name }
-				</a>
-
-				<ChevronRight class="w-3.5 h-3.5" />
-			{/if}
-
-			<span class="text-primary font-medium truncate max-w-xs">{ product.name }</span>
-		{:else}
-			<Skeleton class="h-3 w-24 rounded-sm" />
-		{/if}
-	</nav>
+	{#if ( product )}
+		<Breadcrumb items={ navBreadcrumbs } />
+	{:else}
+		<nav aria-label="Ruta de navegación" class="flex items-center gap-2">
+			<Skeleton class="h-8 w-20 rounded-full" />
+			<Skeleton class="h-8 w-24 rounded-full" />
+			<Skeleton class="h-8 w-32 rounded-full" />
+		</nav>
+	{/if}
 
 	<!-- Main Product Section -->
 	{#if ( productQuery.isPending )}
@@ -262,7 +285,7 @@
 		</div>
 	{:else if ( productQuery.isError || !product )}
 		<div class="py-20 text-center space-y-4">
-			<h1 class="text-2xl font-bold font-display text-primary">Producto no encontrado</h1>
+			<h1 class="text-2xl font-display font-normal leading-snug text-primary">Producto no encontrado</h1>
 			<p class="text-muted-text text-sm max-w-md mx-auto">
 				El producto que buscas ya no está disponible o el enlace no es válido.
 			</p>
@@ -277,10 +300,11 @@
 	{:else}
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
 			<!-- Left: Gallery -->
-			<div class="w-full">
+			<div class="w-full lg:sticky lg:top-26">
 				<ProductGallery
 					images={ galleryImages }
 					colorFamily={ selectedColorId }
+					variantKey={ selectedVariant?.id ?? selectedColorId }
 					productName={ product.name }
 				/>
 			</div>
@@ -288,14 +312,18 @@
 			<!-- Right: Product Info & Actions -->
 			<div class="space-y-6">
 				<!-- Brand & Tags -->
-				<div class="space-y-2">
-					<div class="flex items-center justify-between">
-						<span class="text-xs font-bold uppercase tracking-wider text-rose-500">
-							{ product.brand?.name ?? '' }
-						</span>
+				<div class="space-y-3">
+					<div class="flex items-center justify-between gap-2 flex-wrap">
+						{#if ( product.brand?.name )}
+							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/10 border border-rose-400/30 text-rose-600 dark:text-rose-400">
+								{ product.brand.name }
+							</span>
+						{:else}
+							<span></span>
+						{/if}
 
 						<div class="flex items-center gap-1.5">
-							<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-elevated text-secondary uppercase">
+							<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-elevated border border-border text-primary/85 uppercase tracking-wide">
 								{ product.gender }
 							</span>
 							{#if ( product.isFeatured )}
@@ -307,13 +335,13 @@
 						</div>
 					</div>
 
-					<h1 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-primary leading-tight">
+					<h1 class="font-display font-normal text-2xl sm:text-3xl lg:text-4xl text-gold-600 dark:text-gold-500 glow-gold-text leading-snug">
 						{ product.name }
 					</h1>
 				</div>
 
 				<!-- Price -->
-				<div class="py-2 border-y border-border">
+				<div class="px-4 py-3.5 rounded-2xl bg-linear-to-r from-gold-500/8 via-subtle to-rose-500/8 border border-gold-500/25">
 					<ProductPrice
 						{ effectivePrice }
 						{ originalPrice }
@@ -322,52 +350,54 @@
 				</div>
 
 				<!-- Description -->
-				<p class="text-xs sm:text-sm text-secondary leading-relaxed">
-					{ product.description }
-				</p>
+				<RichTextContent html={ product.description } />
 
-				<!-- Color Picker -->
-				{#if ( colorGroups.length > 0 )}
-					<ProductColorPicker
-						{ colorGroups }
-						selected={ selectedColorId ?? colorGroups[ 0 ].colorId }
-						onSelect={ ( colorId ) => ( selectedColorId = colorId ) }
-					/>
-				{/if}
+				<!-- Boutique Selection Panel -->
+				<div class="rounded-3xl p-5 sm:p-6 bg-subtle/90 border border-border/90 shadow-xs space-y-5">
+					<!-- Color Picker -->
+					{#if ( colorGroups.length > 0 )}
+						<ProductColorPicker
+							{ colorGroups }
+							selected={ selectedColorId ?? colorGroups[ 0 ].colorId }
+							onSelect={ ( colorId ) => ( selectedColorId = colorId ) }
+						/>
+					{/if}
 
-				<!-- Size Picker -->
-				{#if ( activeVariants.length > 0 )}
-					<ProductSizePicker
-						variants={ activeVariants }
-						selected={ selectedSize }
-						onSelect={ ( s ) => ( selectedSize = s ) }
-					/>
-				{/if}
+					<!-- Size Picker -->
+					{#if ( activeVariants.length > 0 )}
+						<ProductSizePicker
+							variants={ activeVariants }
+							selected={ selectedSize }
+							onSelect={ ( s ) => ( selectedSize = s ) }
+						/>
+					{/if}
 
-				<!-- Actions: Telegram & Favorite -->
-				<div class="flex items-center gap-3 pt-2">
-					<div class="flex-1">
-						<TelegramButton
-							{ product }
-							selectedColor={ selectedColorName }
-							{ selectedSize }
-							variant="full"
+					<!-- Actions: Telegram & Favorite -->
+					<div class="flex items-center gap-3 pt-4 border-t border-border/70">
+						<div class="flex-1">
+							<TelegramButton
+								{ product }
+								{ effectivePrice }
+								selectedColor={ selectedColorName }
+								{ selectedSize }
+								variant="full"
+								size="lg"
+								label="Encargar por Telegram"
+							/>
+						</div>
+
+						<FavoriteButton
+							productId={ product.id }
+							productName={ product.name }
 							size="lg"
-							label="Encargar por Telegram"
 						/>
 					</div>
-
-					<FavoriteButton
-						productId={ product.id }
-						productName={ product.name }
-						size="lg"
-					/>
 				</div>
 
 				<!-- Guarantees Pills -->
-				<div class="glow-card grid grid-cols-3 gap-3 p-4 rounded-2xl bg-subtle border border-border text-center text-[11px] text-secondary">
-					<div class="flex flex-col items-center gap-1">
-						<div class="glow-icon-box w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center">
+				<div class="glow-card grid grid-cols-3 gap-3 p-4 rounded-2xl bg-subtle border border-border text-center text-xs font-medium text-primary/90">
+					<div class="flex flex-col items-center gap-1.5">
+						<div class="glow-icon-box w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center">
 							<svg
 								viewBox="0 0 24 24"
 								fill="currentColor"
@@ -379,14 +409,14 @@
 						</div>
 						<span>Atención Telegram</span>
 					</div>
-					<div class="flex flex-col items-center gap-1">
-						<div class="glow-icon-box w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-400/25 flex items-center justify-center">
-							<Truck class="w-4 h-4 text-rose-500" />
+					<div class="flex flex-col items-center gap-1.5">
+						<div class="glow-icon-box w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-400/25 flex items-center justify-center">
+							<ShieldCheck class="w-4 h-4 text-rose-500" />
 						</div>
-						<span>{ seoConfig.location.shippingLabel }</span>
+						<span>Compra 100% Segura</span>
 					</div>
-					<div class="flex flex-col items-center gap-1">
-						<div class="glow-icon-box w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-400/25 flex items-center justify-center">
+					<div class="flex flex-col items-center gap-1.5">
+						<div class="glow-icon-box w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-400/25 flex items-center justify-center">
 							<Sparkles class="w-4 h-4 text-gold-500 glow-sparkle" />
 						</div>
 						<span>Prendas Exclusivas</span>
@@ -399,11 +429,11 @@
 		</div>
 
 		<!-- Related Products -->
-		{#if ( product.category && ( catalogQuery.data?.products || data.relatedProducts.length > 0 ) )}
+		{#if ( product.category && ( ( relatedQuery.data && relatedQuery.data.length > 0 ) || data.relatedProducts.length > 0 ) )}
 			<RelatedProducts
 				currentProductId={ product.id }
 				categorySlug={ product.category.slug }
-				allProducts={ catalogQuery.data?.products ?? data.relatedProducts }
+				allProducts={ relatedQuery.data ?? data.relatedProducts }
 			/>
 		{/if}
 	{/if}
