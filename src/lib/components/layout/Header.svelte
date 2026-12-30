@@ -31,7 +31,7 @@
 			<Sparkles class="w-3 h-3" />
 		</span>
 
-		<span>Atención personalizada vía WhatsApp | { seoConfig.location.shippingLabel } | { seoConfig.legalName }</span>
+		<span>Atención personalizada | Prendas exclusivas | { seoConfig.legalName }</span>
 	</div>
 
 	<!-- Main navigation bar -->
