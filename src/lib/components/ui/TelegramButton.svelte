@@ -8,6 +8,7 @@
 
     interface Props {
 		product			: ProductWithRelations;
+		effectivePrice?	: number | null;
 		selectedColor?	: string | null;
 		selectedSize?	: string | null;
 		variant?		: 'icon' | 'pill' | 'full';
@@ -19,6 +20,7 @@
 
     let {
 		product,
+		effectivePrice = null,
 		selectedColor = null,
 		selectedSize = null,
 		variant = 'full',
@@ -33,9 +35,9 @@
 		const origin        = typeof window !== 'undefined' ? window.location.origin : clientEnv.PUBLIC_SITE_URL;
 		const productUrl    = `${ origin }/producto/${ product.slug }`;
 
-		const effectivePrice = getEffectivePrice( product );
-		const priceFormatted = formatMoney(
-			convertAmount( effectivePrice, 'CLP', currencyStore.active ),
+		const resolvedPrice: number = effectivePrice ?? getEffectivePrice( product );
+		const priceFormatted        = formatMoney(
+			convertAmount( resolvedPrice, 'CLP', currencyStore.active ),
 			currencyStore.active,
 		);
 
@@ -43,15 +45,15 @@
 			'✨ *¡Hola GlowByAri!* Me encantó este producto y quisiera coordinar mi pedido: ✨',
 			'',
 			`👗 *Prenda:* ${ product.name }`,
-			selectedColor ? `🎨 *Color seleccionado:* ${ selectedColor }` : '',
-			selectedSize ? `📏 *Talla seleccionada:* ${ selectedSize }` : '',
+			selectedColor ? `🎨 *Color seleccionado:* ${ selectedColor }` : null,
+			selectedSize ? `📏 *Talla seleccionada:* ${ selectedSize }` : null,
 			`💰 *Precio:* ${ priceFormatted }`,
-			`🏷️ *Marca:* ${ product.brand.name }`,
+			product.brand?.name ? `🏷️ *Marca:* ${ product.brand.name }` : null,
 			'',
 			`🔗 *Link:* ${ productUrl }`,
 			'',
 			'¿Tienen disponibilidad para coordinar la entrega? ¡Muchas gracias! 💕🛍️',
-		].filter( ( line: string ): boolean => line.length > 0 || line === '' );
+		].filter( ( line: string | null ): line is string => line !== null );
 
 		const message       = lines.join( '\n' );
 		const encodedText   = encodeURIComponent( message );
